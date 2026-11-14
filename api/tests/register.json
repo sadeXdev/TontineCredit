@@ -1,0 +1,9 @@
+{
+  "fullName": "Test Member",
+  "nationalId": "TD-123456",
+  "phoneNumber": "+23566123456",
+  "otp": "079004",
+  "password": "Secret#123",
+  "dateOfBirth": "1999-05-14",
+  "region": "N Djamena"
+}

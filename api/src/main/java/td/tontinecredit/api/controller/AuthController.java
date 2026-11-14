@@ -1,0 +1,117 @@
+package td.tontinecredit.api.controller;
+
+import jakarta.validation.Valid;
+import java.time.Duration;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import td.tontinecredit.api.dto.request.LoginRequest;
+import td.tontinecredit.api.dto.request.RefreshRequest;
+import td.tontinecredit.api.dto.request.RegisterRequest;
+import td.tontinecredit.api.dto.request.RequestOtpRequest;
+import td.tontinecredit.api.dto.response.LoginResponse;
+import td.tontinecredit.api.dto.response.MemberProfileResponse;
+import td.tontinecredit.api.service.AuthService;
+import td.tontinecredit.api.service.AuthTokens;
+import td.tontinecredit.api.service.MemberService;
+import td.tontinecredit.api.service.OtpService;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private static final String REFRESH_COOKIE = "refresh_token";
+
+    private final OtpService otpService;
+    private final MemberService memberService;
+    private final AuthService authService;
+
+    @Value("${app.cookie.secure}")
+    private boolean cookieSecure;
+
+    @Value("${app.jwt.refresh-token-days}")
+    private long refreshDays;
+
+    @PostMapping("/register/request-otp")
+    public Map<String, String> requestOtp(@Valid @RequestBody RequestOtpRequest req) {
+        otpService.sendRegistrationOtp(req.phoneNumber().trim());
+        return Map.of("message",
+                "Si ce numéro est valide, vous recevrez un code dans quelques instants.");
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<MemberProfileResponse> register(@Valid @RequestBody RegisterRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(memberService.register(req));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest req,
+            @RequestHeader(value = "X-Client-Type", required = false) String clientType) {
+        return respond(authService.login(req), isMobile(clientType));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponse> refresh(
+            @RequestHeader(value = "X-Client-Type", required = false) String clientType,
+            @CookieValue(name = REFRESH_COOKIE, required = false) String cookieToken,
+            @RequestBody(required = false) RefreshRequest body) {
+        boolean mobile = isMobile(clientType);
+        String raw = mobile ? (body != null ? body.refreshToken() : null) : cookieToken;
+        return respond(authService.refresh(raw), mobile);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+            @RequestHeader(value = "X-Client-Type", required = false) String clientType,
+            @CookieValue(name = REFRESH_COOKIE, required = false) String cookieToken,
+            @RequestBody(required = false) RefreshRequest body) {
+        boolean mobile = isMobile(clientType);
+        authService.logout(mobile ? (body != null ? body.refreshToken() : null) : cookieToken);
+
+        if (mobile) {
+            return ResponseEntity.noContent().build();
+        }
+        // Web: tell the browser to delete the cookie
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, buildCookie("", Duration.ZERO).toString())
+                .build();
+    }
+
+    private ResponseEntity<LoginResponse> respond(AuthTokens t, boolean mobile) {
+        LoginResponse body = new LoginResponse(t.accessToken(), "Bearer",
+                t.expiresInSeconds(), t.role(), mobile ? t.refreshToken() : null);
+
+        ResponseEntity.BodyBuilder response = ResponseEntity.ok();
+        if (!mobile) {
+            response.header(HttpHeaders.SET_COOKIE,
+                    buildCookie(t.refreshToken(), Duration.ofDays(refreshDays)).toString());
+        }
+        return response.body(body);
+    }
+
+    private ResponseCookie buildCookie(String value, Duration maxAge) {
+        return ResponseCookie.from(REFRESH_COOKIE, value)
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Strict")
+                .path("/api/v1/auth")
+                .maxAge(maxAge)
+                .build();
+    }
+
+    private boolean isMobile(String clientType) {
+        return "mobile".equalsIgnoreCase(clientType);
+    }
+}

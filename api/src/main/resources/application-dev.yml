@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5434/tontinecredit
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-minutes: 15
+    refresh-token-days: 7
+  crypto:
+    aes-key: ${CRYPTO_AES_KEY}
+    hmac-key: ${CRYPTO_HMAC_KEY}
+  cookie:
+    secure: false
+logging:
+  level:
+    td.tontinecredit: DEBUG
