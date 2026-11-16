@@ -1,9 +1,15 @@
 package td.tontinecredit.api.entity;
 
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -25,8 +31,14 @@ public class TontineGroup {
     @Column(name = "created_by", nullable = false)
     private UUID createdBy;
 
-    @Column(name = "treasurer_id", nullable = false)
+    @Column(name = "manager_id", nullable = false)
+    private UUID managerId;
+
+    @Column(name = "treasurer_id")
     private UUID treasurerId;
+
+    @Column(name = "secretary_id")
+    private UUID secretaryId;
 
     @Column(name = "contribution_amount", nullable = false)
     private BigDecimal contributionAmount;
