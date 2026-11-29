@@ -22,6 +22,10 @@ import td.tontinecredit.api.service.GroupService;
 import org.springframework.web.bind.annotation.PutMapping;
 import td.tontinecredit.api.dto.request.AssignRolesRequest;
 import td.tontinecredit.api.dto.response.GroupMemberResponse;
+import td.tontinecredit.api.dto.request.SetRotationRequest;
+import td.tontinecredit.api.dto.response.RotationResponse;
+import td.tontinecredit.api.dto.request.ActivateGroupRequest;
+import td.tontinecredit.api.dto.response.CycleResponse;
 
 @RestController
 @RequestMapping("/api/v1/groups")
@@ -78,5 +82,29 @@ public class GroupController {
                                      @PathVariable UUID groupId,
                                      @RequestBody AssignRolesRequest req) {
         return groupService.assignRoles((UUID) authentication.getPrincipal(), groupId, req);
+    }
+
+    @PostMapping("/{groupId}/activate")
+    public GroupResponse activate(Authentication authentication,
+                                  @PathVariable UUID groupId,
+                                  @Valid @RequestBody ActivateGroupRequest req) {
+        return groupService.activate((UUID) authentication.getPrincipal(), groupId, req);
+    }
+
+    @GetMapping("/{groupId}/cycles")
+    public List<CycleResponse> cycles(Authentication authentication, @PathVariable UUID groupId) {
+        return groupService.listCycles((UUID) authentication.getPrincipal(), groupId);
+    }
+
+    @GetMapping("/{groupId}/rotation")
+    public RotationResponse rotation(Authentication authentication, @PathVariable UUID groupId) {
+        return groupService.getRotation((UUID) authentication.getPrincipal(), groupId);
+    }
+
+    @PutMapping("/{groupId}/rotation")
+    public RotationResponse setRotation(Authentication authentication,
+                                        @PathVariable UUID groupId,
+                                        @RequestBody SetRotationRequest req) {
+        return groupService.setRotation((UUID) authentication.getPrincipal(), groupId, req);
     }
 }

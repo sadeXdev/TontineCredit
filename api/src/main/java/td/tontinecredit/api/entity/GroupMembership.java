@@ -35,4 +35,7 @@ public class GroupMembership {
 
     @Column(name = "has_been_treasurer", nullable = false)
     private boolean hasBeenTreasurer = false;
+
+    @Column(name = "rotation_position")
+    private Integer rotationPosition;
 }

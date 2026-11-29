@@ -21,6 +21,24 @@ app:
     hmac-key: ${CRYPTO_HMAC_KEY}
   cookie:
     secure: false
-logging:
-  level:
-    td.tontinecredit: DEBUG
+  seed:
+    super-admin:
+      email: ${SUPERADMIN_EMAIL:}
+      password: ${SUPERADMIN_PASSWORD:}
+  logging:
+    level:
+      td.tontinecredit: DEBUG
+  score:
+    weight-post: 0.30
+    weight-consistency: 0.25
+    weight-duration: 0.20
+    weight-group: 0.10
+    weight-multi: 0.10
+    weight-role: 0.05
+    late-factor: 0.6
+    shrink-k: 3.0
+    penalty-months: 24
+    lender-min-cycles: 3
+    band-fair: 600
+    band-good: 700
+    band-excellent: 800

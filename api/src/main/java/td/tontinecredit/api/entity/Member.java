@@ -60,4 +60,10 @@ public class Member {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(name = "treasurer_warnings", nullable = false)
+    private int treasurerWarnings = 0;
+
+    @Column(name = "treasurer_banned", nullable = false)
+    private boolean treasurerBanned = false;
 }

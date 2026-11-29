@@ -25,6 +25,7 @@ import td.tontinecredit.api.service.AuthService;
 import td.tontinecredit.api.service.AuthTokens;
 import td.tontinecredit.api.service.MemberService;
 import td.tontinecredit.api.service.OtpService;
+import td.tontinecredit.api.dto.request.AdminLoginRequest;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -60,6 +61,12 @@ public class AuthController {
             @Valid @RequestBody LoginRequest req,
             @RequestHeader(value = "X-Client-Type", required = false) String clientType) {
         return respond(authService.login(req), isMobile(clientType));
+    }
+
+    @PostMapping("/admin/login")
+    public ResponseEntity<LoginResponse> adminLogin(@Valid @RequestBody AdminLoginRequest req) {
+        // Admins use the web portal only: refresh token travels in the cookie
+        return respond(authService.adminLogin(req), false);
     }
 
     @PostMapping("/refresh")

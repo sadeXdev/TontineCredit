@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import td.tontinecredit.api.entity.TontineGroup;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface TontineGroupRepository extends JpaRepository<TontineGroup, UUID> {
 
@@ -17,4 +19,7 @@ public interface TontineGroupRepository extends JpaRepository<TontineGroup, UUID
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select g from TontineGroup g where g.id = :id")
     Optional<TontineGroup> findByIdForUpdate(@Param("id") UUID id);
+
+    Page<TontineGroup> findByStatusAndVouchingTypeIsNullOrderByCreatedAtAsc(
+        String status, Pageable pageable);
 }

@@ -20,4 +20,6 @@ public interface GroupMembershipRepository extends JpaRepository<GroupMembership
     List<GroupMembership> findByMemberIdAndStatus(UUID memberId, String status);
     
     List<GroupMembership> findByGroupIdAndStatusIn(UUID groupId, Collection<String> statuses);
+
+    List<GroupMembership> findByGroupIdAndStatus(UUID groupId, String status);
 }
