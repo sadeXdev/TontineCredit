@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,11 @@ import td.tontinecredit.api.util.FieldCryptoService;
 import td.tontinecredit.api.entity.Dispute;
 import td.tontinecredit.api.repository.DisputeRepository;
 
+import java.util.HashSet;
+import java.util.Set;
+import org.springframework.context.ApplicationEventPublisher;
+import td.tontinecredit.api.event.ScoreRecalcRequested;
+
 @Service
 @RequiredArgsConstructor
 public class PayoutService {
@@ -58,6 +65,7 @@ public class PayoutService {
     private final MemberRepository memberRepository;
     private final FieldCryptoService crypto;
     private final SmsService sms;
+    private final ApplicationEventPublisher events;
     private final DisputeRepository disputeRepository;
 
     // ---------------------------------------------------------------
@@ -351,6 +359,12 @@ public class PayoutService {
                     k.setStatus("missed");
                     contributionRepository.save(k);
                 });
+
+        // Everyone who owed this cycle, plus whoever recorded the payout, gets a new score
+        Set<UUID> affected = new HashSet<>();
+        contributionRepository.findByCycleId(cycle.getId()).forEach(k -> affected.add(k.getMemberId()));
+        affected.add(d.getRecordedBy());
+        events.publishEvent(new ScoreRecalcRequested(affected));
 
         // The next cycle opens
         cycleRepository.findByGroupIdAndCycleNumber(g.getId(), cycle.getCycleNumber() + 1)

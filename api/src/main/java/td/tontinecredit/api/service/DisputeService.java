@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -32,6 +34,8 @@ import td.tontinecredit.api.repository.PotDistributionRepository;
 import td.tontinecredit.api.repository.ScorePenaltyRepository;
 import td.tontinecredit.api.repository.TontineGroupRepository;
 import td.tontinecredit.api.util.FieldCryptoService;
+import java.util.Set;
+import td.tontinecredit.api.event.ScoreRecalcRequested;
 
 @Service
 @RequiredArgsConstructor
@@ -54,6 +58,7 @@ public class DisputeService {
     private final AuditService auditService;
     private final FieldCryptoService crypto;
     private final SmsService sms;
+    private final ApplicationEventPublisher events;
 
     // ---------------------------------------------------------------
     // A party submits a written statement (once, cannot be edited)
@@ -208,6 +213,7 @@ public class DisputeService {
         p.setKind(kind);
         p.setDisputeId(dp.getId());
         penaltyRepository.save(p);
+        events.publishEvent(new ScoreRecalcRequested(Set.of(memberId)));
     }
 
     // ---------------------------------------------------------------
