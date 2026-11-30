@@ -36,6 +36,7 @@ public class SecurityConfig {
                                  "/api/docs/**", "/api/swagger-ui/**",
                                  "/actuator/health").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                .requestMatchers("/api/v1/mfi/**").hasRole("LENDER")
                 .anyRequest().authenticated())
             .addFilterBefore(new JwtAuthFilter(jwtService),
                              UsernamePasswordAuthenticationFilter.class);

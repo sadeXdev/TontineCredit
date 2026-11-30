@@ -18,6 +18,9 @@ import td.tontinecredit.api.repository.AdminRepository;
 import td.tontinecredit.api.repository.MemberRepository;
 import td.tontinecredit.api.security.JwtService;
 import td.tontinecredit.api.util.FieldCryptoService;
+import td.tontinecredit.api.dto.request.MfiLoginRequest;
+import td.tontinecredit.api.entity.Mfi;
+import td.tontinecredit.api.repository.MfiRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +38,7 @@ public class AuthService {
     private final StringRedisTemplate redis;
     private final SmsService sms;
     private final AuditService auditService;
+    private final MfiRepository mfiRepository;
 
     private String dummyHash;
 
@@ -96,6 +100,42 @@ public class AuthService {
     }
 
     // ---------------------------------------------------------------
+    // Lender (MFI) login: email + password, only once approved by an admin
+    // ---------------------------------------------------------------
+    @Transactional
+    public AuthTokens mfiLogin(MfiLoginRequest req) {
+        String email = req.email().trim().toLowerCase();
+        String failKey = "login:fail:mfi:" + crypto.hash(email);
+
+        checkNotLocked(failKey);
+
+        Mfi mfi = mfiRepository.findByEmail(email).orElse(null);
+        String hashToCheck = (mfi != null) ? mfi.getPasswordHash() : getDummyHash();
+        boolean passwordOk = passwordEncoder.matches(req.password(), hashToCheck);
+
+        if (mfi == null || !passwordOk) {
+            registerFailure(failKey);
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS",
+                    "Email ou mot de passe incorrect");
+        }
+        redis.delete(failKey);
+
+        // The password is right, so telling the status leaks nothing
+        if (!"approved".equals(mfi.getStatus())) {
+            String message = switch (mfi.getStatus()) {
+                case "pending" -> "Votre demande est en cours d'examen par l'administration.";
+                case "suspended" -> "Ce compte est suspendu.";
+                default -> "Votre demande n'a pas été acceptée.";
+            };
+            throw new ApiException(HttpStatus.FORBIDDEN, "MFI_NOT_APPROVED", message);
+        }
+
+        mfi.setLastLoginAt(LocalDateTime.now());
+        mfiRepository.save(mfi);
+        return issueTokens(mfi.getId(), "LENDER");
+    }
+
+    // ---------------------------------------------------------------
     // Refresh and logout (shared by members and admins)
     // ---------------------------------------------------------------
     public AuthTokens refresh(String rawRefreshToken) {
@@ -108,6 +148,14 @@ public class AuthService {
         if (isAdminRole(session.role())) {
             Admin admin = adminRepository.findById(session.userId()).orElse(null);
             if (admin == null || !admin.isActive()) {
+                throw invalidRefresh();
+            }
+        }
+
+        // A suspended lender cannot renew a session
+        if ("LENDER".equals(session.role())) {
+            Mfi mfi = mfiRepository.findById(session.userId()).orElse(null);
+            if (mfi == null || !"approved".equals(mfi.getStatus())) {
                 throw invalidRefresh();
             }
         }

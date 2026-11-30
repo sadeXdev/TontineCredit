@@ -26,6 +26,11 @@ import td.tontinecredit.api.service.AuthTokens;
 import td.tontinecredit.api.service.MemberService;
 import td.tontinecredit.api.service.OtpService;
 import td.tontinecredit.api.dto.request.AdminLoginRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.Map;
+import td.tontinecredit.api.dto.request.MfiLoginRequest;
+import td.tontinecredit.api.dto.request.RegisterMfiRequest;
+import td.tontinecredit.api.service.MfiService;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -37,6 +42,7 @@ public class AuthController {
     private final OtpService otpService;
     private final MemberService memberService;
     private final AuthService authService;
+    private final MfiService mfiService;
 
     @Value("${app.cookie.secure}")
     private boolean cookieSecure;
@@ -67,6 +73,20 @@ public class AuthController {
     public ResponseEntity<LoginResponse> adminLogin(@Valid @RequestBody AdminLoginRequest req) {
         // Admins use the web portal only: refresh token travels in the cookie
         return respond(authService.adminLogin(req), false);
+    }
+
+    @PostMapping("/mfi/register")
+    public Map<String, String> mfiRegister(@Valid @RequestBody RegisterMfiRequest req,
+                                           HttpServletRequest http) {
+        mfiService.register(req, http.getRemoteAddr());
+        // Same answer whether the institution is new or already known
+        return Map.of("message", "Demande reçue. Elle sera examinée par l'administration.");
+    }
+
+    @PostMapping("/mfi/login")
+    public ResponseEntity<LoginResponse> mfiLogin(@Valid @RequestBody MfiLoginRequest req) {
+        // Lenders use the web portal only: refresh token travels in the cookie
+        return respond(authService.mfiLogin(req), false);
     }
 
     @PostMapping("/refresh")
