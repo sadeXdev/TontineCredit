@@ -12,11 +12,11 @@ spring:
       port: 6379
 
 app:
+  admin-2fa-enabled: false
   jwt:
     secret: ${JWT_SECRET}
     access-token-minutes: 15
     refresh-token-days: 7
-    admin-2fa-enabled: false
   crypto:
     aes-key: ${CRYPTO_AES_KEY}
     hmac-key: ${CRYPTO_HMAC_KEY}
@@ -27,6 +27,9 @@ app:
     super-admin:
       email: ${SUPERADMIN_EMAIL:}
       password: ${SUPERADMIN_PASSWORD:}
+    second-super-admin:
+      email: ${SUPERADMIN2_EMAIL:}
+      password: ${SUPERADMIN2_PASSWORD:}
   logging:
     level:
       td.tontinecredit: DEBUG

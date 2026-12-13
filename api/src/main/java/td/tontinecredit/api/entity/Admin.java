@@ -47,6 +47,9 @@ public class Admin {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword = false;
+
     @Column(name = "totp_secret")
     private String totpSecret;               // encrypted
 
