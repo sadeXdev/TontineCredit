@@ -106,7 +106,7 @@ class FullFlowTest {
 
         R r = call("POST", "/auth/admin/login", null, j("email", email, "password", pass));
         must("admin login answers 200", r, 200);
-        ok("first login asks for 2FA enrolment", "2fa_setup_required".equals(r.s("status")));
+        ok("first login asks for 2FA enrolment (got: " + r.body + ")", "2fa_setup_required".equals(r.s("status")));
         String challenge = r.s("challengeId");
 
         r = call("POST", "/auth/admin/2fa/setup", null, j("challengeId", challenge));
@@ -328,12 +328,82 @@ class FullFlowTest {
     private Integer treasurerScoreBefore;
 
     private void part2() {
+        treasurerVotes();
         swapCycles();
         cycleFourWithDispute();
         lenderFlow();
         reportFlow();
         anomalyFlow();
         suspendLender();
+    }
+
+    // ---------------------------------------------------------------- treasurer vote
+
+    private void treasurerVotes() {
+        step("Treasurer vote: propose, cancel, reject, approve, and back again");
+        String base = "/groups/" + groupId + "/treasurer-votes";
+        Mem manager = m[0], treasurer = m[1], secretary = m[2], nominee = m[3], other = m[4];
+
+        R r = call("POST", base, treasurer.token, j("newTreasurerId", nominee.id, "reason", "Test de remplacement"));
+        ok("only the manager can propose (got " + r.status + ")", r.status == 403 && r.body.contains("NOT_GROUP_MANAGER"));
+        r = call("POST", base, manager.token, j("newTreasurerId", secretary.id, "reason", "Test de remplacement"));
+        ok("the secretary cannot become treasurer (got " + r.status + ")", r.status == 409 && r.body.contains("ROLE_CONFLICT"));
+        r = call("POST", base, manager.token, j("newTreasurerId", treasurer.id, "reason", "Test de remplacement"));
+        ok("the current treasurer cannot be proposed (got " + r.status + ")", r.status == 409 && r.body.contains("ALREADY_TREASURER"));
+
+        // propose then cancel
+        r = call("POST", base, manager.token, j("newTreasurerId", nominee.id, "reason", "Premiere proposition"));
+        must("manager proposes " + nominee.name, r, 200);
+        String voteId = r.s("id");
+        ok("3 voters, 2 needed", MiniJson.num(r.json(), "voters") == 3.0 && MiniJson.num(r.json(), "needed") == 2.0);
+        r = call("POST", base, manager.token, j("newTreasurerId", other.id, "reason", "Deuxieme proposition"));
+        ok("a second open vote is refused (got " + r.status + ")", r.status == 409 && r.body.contains("VOTE_ALREADY_OPEN"));
+        r = call("POST", base + "/" + voteId + "/ballot", treasurer.token, j("approve", false));
+        ok("the treasurer being replaced cannot vote (got " + r.status + ")", r.status == 403);
+        r = call("POST", base + "/" + voteId + "/ballot", nominee.token, j("approve", true));
+        ok("the nominee cannot vote (got " + r.status + ")", r.status == 403);
+        must("manager cancels", call("POST", base + "/" + voteId + "/cancel", manager.token, null), 200);
+
+        // propose again, the group rejects
+        r = call("POST", base, manager.token, j("newTreasurerId", nominee.id, "reason", "Deuxieme essai"));
+        must("manager proposes again", r, 200);
+        voteId = r.s("id");
+        r = call("POST", base + "/" + voteId + "/ballot", manager.token, j("approve", false));
+        must("manager votes no", r, 200);
+        ok("still open after one no", "open".equals(r.s("status")));
+        r = call("POST", base + "/" + voteId + "/ballot", secretary.token, j("approve", false));
+        must("secretary votes no", r, 200);
+        ok("two no out of three: rejected", "rejected".equals(r.s("status")));
+        r = call("POST", base + "/" + voteId + "/ballot", other.token, j("approve", true));
+        ok("voting on a closed vote is refused (got " + r.status + ")", r.status == 409 && r.body.contains("VOTE_CLOSED"));
+
+        // propose again, the group approves
+        r = call("POST", base, manager.token, j("newTreasurerId", nominee.id, "reason", "Troisieme essai"));
+        must("manager proposes a third time", r, 200);
+        voteId = r.s("id");
+        must("manager votes yes", call("POST", base + "/" + voteId + "/ballot", manager.token, j("approve", true)), 200);
+        r = call("POST", base + "/" + voteId + "/ballot", other.token, j("approve", true));
+        must("member 5 votes yes", r, 200);
+        ok("two yes out of three: approved", "approved".equals(r.s("status")));
+        String now = jdbc.queryForObject("SELECT treasurer_id::text FROM tontine_group WHERE id = ?::uuid", String.class, groupId);
+        ok("the group now has the new treasurer", nominee.id.equals(now));
+        Boolean was = jdbc.queryForObject("SELECT has_been_treasurer FROM group_membership WHERE group_id = ?::uuid AND member_id = ?::uuid",
+                Boolean.class, groupId, nominee.id);
+        ok("the new treasurer is marked as having been treasurer", Boolean.TRUE.equals(was));
+
+        // put the original treasurer back, so the rest of the test keeps working
+        r = call("POST", base, manager.token, j("newTreasurerId", treasurer.id, "reason", "Retour au tresorier initial"));
+        must("manager proposes the original treasurer back", r, 200);
+        voteId = r.s("id");
+        must("secretary votes yes", call("POST", base + "/" + voteId + "/ballot", secretary.token, j("approve", true)), 200);
+        r = call("POST", base + "/" + voteId + "/ballot", other.token, j("approve", true));
+        ok("approved again", "approved".equals(r.s("status")));
+        now = jdbc.queryForObject("SELECT treasurer_id::text FROM tontine_group WHERE id = ?::uuid", String.class, groupId);
+        ok("the original treasurer is back", treasurer.id.equals(now));
+
+        r = call("GET", base, other.token, null);
+        must("a member reads the vote history", r, 200);
+        ok("history shows 4 votes", MiniJson.size(r.json(), "") == 4);
     }
 
     // ---------------------------------------------------------------- swap
