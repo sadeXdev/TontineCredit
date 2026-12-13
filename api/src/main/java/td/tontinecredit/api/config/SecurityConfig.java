@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .requestMatchers("/error", "/api/v1/ping", "/api/v1/auth/**",
                                  "/api/docs/**", "/api/swagger-ui/**",
                                  "/actuator/health").permitAll()
+                .requestMatchers("/api/v1/public/**", "/r/**").permitAll()                                 
                 .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                 .requestMatchers("/api/v1/mfi/**").hasRole("LENDER")
                 .anyRequest().authenticated())

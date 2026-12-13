@@ -27,10 +27,15 @@ import td.tontinecredit.api.service.MemberService;
 import td.tontinecredit.api.service.OtpService;
 import td.tontinecredit.api.dto.request.AdminLoginRequest;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Map;
 import td.tontinecredit.api.dto.request.MfiLoginRequest;
 import td.tontinecredit.api.dto.request.RegisterMfiRequest;
 import td.tontinecredit.api.service.MfiService;
+import td.tontinecredit.api.dto.request.ChallengeRequest;
+import td.tontinecredit.api.dto.request.TwoFactorCodeRequest;
+import td.tontinecredit.api.dto.response.AdminLoginStepResponse;
+import td.tontinecredit.api.dto.response.TwoFactorEnrolledResponse;
+import td.tontinecredit.api.dto.response.TwoFactorSetupResponse;
+
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -70,9 +75,31 @@ public class AuthController {
     }
 
     @PostMapping("/admin/login")
-    public ResponseEntity<LoginResponse> adminLogin(@Valid @RequestBody AdminLoginRequest req) {
-        // Admins use the web portal only: refresh token travels in the cookie
-        return respond(authService.adminLogin(req), false);
+    public ResponseEntity<?> adminLogin(@Valid @RequestBody AdminLoginRequest req) {
+        AuthService.AdminLoginOutcome o = authService.adminLogin(req);
+        if (o.tokens() != null) {                       // only when 2FA is switched off in dev
+            return respond(o.tokens(), false);
+        }
+        return ResponseEntity.ok(new AdminLoginStepResponse(o.status(), o.challengeId()));
+    }
+
+    @PostMapping("/admin/2fa/verify")
+    public ResponseEntity<LoginResponse> adminVerify(@Valid @RequestBody TwoFactorCodeRequest req) {
+        return respond(authService.adminVerify2fa(req.challengeId(), req.code()), false);
+    }
+
+    @PostMapping("/admin/2fa/setup")
+    public TwoFactorSetupResponse adminSetup(@Valid @RequestBody ChallengeRequest req) {
+        return authService.adminSetupStart(req.challengeId());
+    }
+
+    @PostMapping("/admin/2fa/setup/confirm")
+    public ResponseEntity<TwoFactorEnrolledResponse> adminSetupConfirm(
+            @Valid @RequestBody TwoFactorCodeRequest req) {
+        AuthService.EnrollmentResult r = authService.adminSetupConfirm(req.challengeId(), req.code());
+        ResponseEntity<LoginResponse> login = respond(r.tokens(), false);   // also sets the cookie
+        return ResponseEntity.ok().headers(login.getHeaders())
+                .body(new TwoFactorEnrolledResponse(login.getBody(), r.recoveryCodes()));
     }
 
     @PostMapping("/mfi/register")

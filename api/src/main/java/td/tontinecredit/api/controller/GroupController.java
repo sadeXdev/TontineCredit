@@ -50,7 +50,7 @@ public class GroupController {
         UUID callerId = (UUID) authentication.getPrincipal();
         groupService.invite(callerId, groupId, req.phoneNumber());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of("message",
-                "Invitation envoyée si le numéro est inscrit sur TontineCredit."));
+                "Si ce numéro peut être invité, un SMS lui a été envoyé."));
     }
 
     // My pending invitations

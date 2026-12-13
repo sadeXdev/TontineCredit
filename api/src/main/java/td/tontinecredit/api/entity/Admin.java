@@ -46,4 +46,13 @@ public class Admin {
 
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
+
+    @Column(name = "totp_secret")
+    private String totpSecret;               // encrypted
+
+    @Column(name = "totp_enabled_at")
+    private LocalDateTime totpEnabledAt;
+
+    @Column(name = "totp_last_step", nullable = false)
+    private long totpLastStep = 0;
 }

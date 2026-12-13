@@ -16,9 +16,11 @@ app:
     secret: ${JWT_SECRET}
     access-token-minutes: 15
     refresh-token-days: 7
+    admin-2fa-enabled: false
   crypto:
     aes-key: ${CRYPTO_AES_KEY}
     hmac-key: ${CRYPTO_HMAC_KEY}
+  public-base-url: http://localhost:8080
   cookie:
     secure: false
   seed:
@@ -42,3 +44,8 @@ app:
     band-fair: 600
     band-good: 700
     band-excellent: 800
+  anomaly:
+    many-groups-count: 2
+    burst-lookups: 2
+    sync-min-members: 2
+    sync-window-minutes: 100000

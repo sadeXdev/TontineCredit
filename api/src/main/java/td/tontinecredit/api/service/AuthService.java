@@ -21,6 +21,8 @@ import td.tontinecredit.api.util.FieldCryptoService;
 import td.tontinecredit.api.dto.request.MfiLoginRequest;
 import td.tontinecredit.api.entity.Mfi;
 import td.tontinecredit.api.repository.MfiRepository;
+import java.util.List;
+import td.tontinecredit.api.dto.response.TwoFactorSetupResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +43,8 @@ public class AuthService {
     private final MfiRepository mfiRepository;
 
     private String dummyHash;
+
+    private final TwoFactorService twoFactorService;
 
     // ---------------------------------------------------------------
     // Member login (phone + password)
@@ -71,12 +75,16 @@ public class AuthService {
     }
 
     // ---------------------------------------------------------------
-    // Admin login (email + password)
+    // Admin login, step 1: email + password. Gives a challenge, not a token.
     // ---------------------------------------------------------------
+    public record AdminLoginOutcome(AuthTokens tokens, String status, String challengeId) {}
+
+    public record EnrollmentResult(AuthTokens tokens, List<String> recoveryCodes) {}
+
     @Transactional
-    public AuthTokens adminLogin(AdminLoginRequest req) {
+    public AdminLoginOutcome adminLogin(AdminLoginRequest req) {
         String email = req.email().trim().toLowerCase();
-        String failKey = "login:fail:admin:" + crypto.hash(email);
+        String failKey = adminFailKey(email);
 
         checkNotLocked(failKey);
 
@@ -91,11 +99,76 @@ public class AuthService {
                     "Email ou mot de passe incorrect");
         }
 
+        if (!twoFactorService.isEnabled()) {
+            redis.delete(failKey);
+            return new AdminLoginOutcome(finishAdminLogin(admin), null, null);
+        }
+
+        // The failure counter stays until the second step succeeds, so wrong codes count too
+        TwoFactorService.Challenge c = twoFactorService.openChallenge(admin);
+        return new AdminLoginOutcome(null, c.status(), c.id());
+    }
+
+    // ---------------------------------------------------------------
+    // Admin login, step 2 (already enrolled): the code from the app, or a recovery code
+    // ---------------------------------------------------------------
+    @Transactional
+    public AuthTokens adminVerify2fa(String challengeId, String code) {
+        Admin admin = adminOfChallenge(challengeId);
+        String failKey = adminFailKey(admin.getEmail());
+        checkNotLocked(failKey);
+        try {
+            twoFactorService.verifyLogin(challengeId, admin, code);
+        } catch (ApiException e) {
+            registerFailure(failKey);
+            throw e;
+        }
         redis.delete(failKey);
+        return finishAdminLogin(admin);
+    }
+
+    // ---------------------------------------------------------------
+    // Admin login, first time: show the secret, then confirm with a first code
+    // ---------------------------------------------------------------
+    public TwoFactorSetupResponse adminSetupStart(String challengeId) {
+        Admin admin = adminOfChallenge(challengeId);
+        checkNotLocked(adminFailKey(admin.getEmail()));
+        return twoFactorService.startSetup(challengeId, admin);
+    }
+
+    @Transactional
+    public EnrollmentResult adminSetupConfirm(String challengeId, String code) {
+        Admin admin = adminOfChallenge(challengeId);
+        String failKey = adminFailKey(admin.getEmail());
+        checkNotLocked(failKey);
+        List<String> recoveryCodes;
+        try {
+            recoveryCodes = twoFactorService.confirmSetup(challengeId, admin, code);
+        } catch (ApiException e) {
+            registerFailure(failKey);
+            throw e;
+        }
+        redis.delete(failKey);
+        return new EnrollmentResult(finishAdminLogin(admin), recoveryCodes);
+    }
+
+    private Admin adminOfChallenge(String challengeId) {
+        UUID adminId = twoFactorService.adminOf(challengeId);
+        return adminRepository.findById(adminId)
+                .filter(Admin::isActive)
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CHALLENGE",
+                        "Session de connexion expirée. Reconnectez-vous."));
+    }
+
+    private String adminFailKey(String email) {
+        return "login:fail:admin:" + crypto.hash(email.trim().toLowerCase());
+    }
+
+    /** The login is complete only here: record it and hand out the tokens. */
+    private AuthTokens finishAdminLogin(Admin admin) {
         admin.setLastLoginAt(LocalDateTime.now());
         adminRepository.save(admin);
         auditService.record(admin.getId(), "ADMIN_LOGIN", "ADMIN", admin.getId(), null);
-
         return issueTokens(admin.getId(), toTokenRole(admin.getRole()));
     }
 

@@ -56,6 +56,7 @@ public class GroupService {
     private final SmsService sms;
     private final CycleRepository cycleRepository;
     private final ContributionRepository contributionRepository;
+    private final PhoneInvitationService phoneInvitationService;
 
     // ---------------------------------------------------------------
     // Create a group (the creator becomes manager and first member)
@@ -108,8 +109,13 @@ public class GroupService {
                     "Ce groupe n'accepte plus d'invitations.");
         }
 
+        // The daily limit counts every invitation, registered number or not
+        phoneInvitationService.enforceManagerQuota(callerId);
+
+        // Invitations waiting for a registration also take a seat
         long seatsTaken = membershipRepository
-                .countByGroupIdAndStatusIn(groupId, List.of("invited", "accepted"));
+                .countByGroupIdAndStatusIn(groupId, List.of("invited", "accepted"))
+                + phoneInvitationService.countWaiting(groupId);
         if (seatsTaken >= g.getMaxMembers()) {
             throw new ApiException(HttpStatus.CONFLICT, "GROUP_FULL",
                     "Le groupe a atteint son nombre maximum de membres.");
@@ -117,11 +123,18 @@ public class GroupService {
 
         String phone = phoneNumber.trim();
         Member invitee = memberRepository.findByPhoneHash(crypto.hash(phone)).orElse(null);
+        String managerName = memberRepository.findById(callerId)
+                .map(Member::getFullName).orElse("Un membre");
 
-        // Unknown number, yourself, or already invited/member: do nothing, say nothing.
+        // Not registered yet: the invitation waits until the person registers
+        if (invitee == null) {
+            phoneInvitationService.inviteUnregistered(g, callerId, managerName, phone);
+            return;
+        }
+
+        // Yourself, or already invited/member: do nothing, say nothing.
         // The caller always gets the same answer (no leak about who is registered).
-        if (invitee == null
-                || invitee.getId().equals(callerId)
+        if (invitee.getId().equals(callerId)
                 || membershipRepository.existsByGroupIdAndMemberId(groupId, invitee.getId())) {
             return;
         }
@@ -132,8 +145,6 @@ public class GroupService {
         m.setStatus("invited");
         membershipRepository.save(m);
 
-        String managerName = memberRepository.findById(callerId)
-                .map(Member::getFullName).orElse("Un membre");
         sms.send(phone, "TontineCredit : " + managerName + " vous invite à rejoindre le groupe « "
                 + g.getName() + " ». Ouvrez l'application pour accepter ou refuser.");
     }

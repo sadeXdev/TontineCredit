@@ -47,4 +47,12 @@ public class MfiAdminController {
         mfiAdminService.reject((UUID) authentication.getPrincipal(), mfiId, req.note());
         return Map.of("message", "Demande refusée.");
     }
+
+    @PostMapping("/{mfiId}/suspend")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
+    public Map<String, String> suspend(Authentication authentication, @PathVariable UUID mfiId,
+                                       @Valid @RequestBody MfiDecisionRequest req) {
+        mfiAdminService.suspend((UUID) authentication.getPrincipal(), mfiId, req.note());
+        return Map.of("message", "Institution suspendue.");
+    }
 }

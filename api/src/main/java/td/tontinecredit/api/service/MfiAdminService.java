@@ -69,4 +69,26 @@ public class MfiAdminService {
         auditService.record(adminId, action, "MFI", mfiId,
                 m.getInstitutionName() + " (" + m.getLicenseNumber() + ") : " + note);
     }
+
+    @Transactional
+    public void suspend(UUID adminId, UUID mfiId, String note) {
+        if (note == null || note.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "NOTE_REQUIRED",
+                    "Un motif est obligatoire pour suspendre une institution.");
+        }
+        Mfi m = mfiRepository.findByIdForUpdate(mfiId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MFI_NOT_FOUND",
+                        "Institution introuvable"));
+        if (!"approved".equals(m.getStatus())) {
+            throw new ApiException(HttpStatus.CONFLICT, "MFI_NOT_APPROVED",
+                    "Seule une institution approuvée peut être suspendue.");
+        }
+        m.setStatus("suspended");
+        m.setDecidedBy(adminId);
+        m.setDecidedAt(LocalDateTime.now());
+        m.setDecisionNote(note.trim());
+        mfiRepository.save(m);
+        auditService.record(adminId, "SUSPENDED_MFI", "MFI", mfiId,
+                m.getInstitutionName() + " (" + m.getLicenseNumber() + ") : " + note.trim());
+    }
 }

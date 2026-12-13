@@ -21,6 +21,7 @@ public class MemberService {
     private final FieldCryptoService crypto;
     private final OtpService otpService;
     private final PasswordEncoder passwordEncoder;
+    private final PhoneInvitationService phoneInvitationService;
 
     @Transactional
     public MemberProfileResponse register(RegisterRequest req) {
@@ -57,6 +58,9 @@ public class MemberService {
 
         // 4. Save it in PostgreSQL
         memberRepository.save(m);
+
+        // Invitations that were waiting for this phone number now appear in the new member's list
+        phoneInvitationService.convertForNewMember(m);
 
         // 5. Answer with safe fields only
         return new MemberProfileResponse(m.getId(), m.getFullName(), m.getRegion(),

@@ -66,4 +66,10 @@ public class Member {
 
     @Column(name = "treasurer_banned", nullable = false)
     private boolean treasurerBanned = false;
+
+    @Column(name = "lender_consent", nullable = false)
+    private boolean lenderConsent = false;
+
+    @Column(name = "lender_consent_at")
+    private LocalDateTime lenderConsentAt;
 }
