@@ -41,6 +41,7 @@ public class TwoFactorService {
     private final FieldCryptoService crypto;
     private final StringRedisTemplate redis;
     private final AuditService auditService;
+    private final RefreshTokenService refreshTokenService;
 
     @Value("${app.admin-2fa-enabled:true}")
     private boolean enabled;
@@ -163,7 +164,32 @@ public class TwoFactorService {
         target.setTotpLastStep(0);
         adminRepository.save(target);
         recoveryRepository.deleteByAdminId(targetId);
+        refreshTokenService.revokeAllFor(targetId);              // old sessions end with the 2FA reset
         auditService.record(superAdminId, "ADMIN_2FA_RESET", "ADMIN", targetId, target.getEmail());
+    }
+
+    /** Checks an authenticator code or a recovery code outside the login flow (password reset). */
+    @Transactional
+    public void verifyCodeOnly(Admin admin, String code) {
+        if (code == null || code.isBlank()) {
+            throw invalidCode();
+        }
+        String submitted = code.trim();
+        if (submitted.matches("^[0-9]{6}$")) {
+            long step = Totp.verify(crypto.decrypt(admin.getTotpSecret()), submitted,
+                    System.currentTimeMillis(), admin.getTotpLastStep());
+            if (step < 0) {
+                throw invalidCode();
+            }
+            admin.setTotpLastStep(step);
+            adminRepository.save(admin);
+        } else {
+            if (!consumeRecoveryCode(admin, submitted)) {
+                throw invalidCode();
+            }
+            auditService.record(admin.getId(), "ADMIN_2FA_RECOVERY_USED", "ADMIN", admin.getId(),
+                    "Code de secours utilisé pour une réinitialisation");
+        }
     }
 
     // ---------------------------------------------------------------

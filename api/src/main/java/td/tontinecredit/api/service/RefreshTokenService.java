@@ -34,7 +34,7 @@ public class RefreshTokenService {
 
         redis.opsForValue().set(
                 key(rawToken),
-                userId + ":" + role,
+                userId + ":" + role + ":" + System.currentTimeMillis(),
                 Duration.ofDays(refreshTokenDays));
 
         return rawToken;
@@ -47,16 +47,37 @@ public class RefreshTokenService {
     public Session consume(String rawToken) {
         String value = redis.opsForValue().getAndDelete(key(rawToken));
         if (value == null) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN",
-                    "Session expirée. Veuillez vous reconnecter.");
+            throw invalid();
         }
-        String[] parts = value.split(":", 2);
-        return new Session(UUID.fromString(parts[0]), parts[1]);
+        String[] parts = value.split(":", 3);
+        UUID userId = UUID.fromString(parts[0]);
+        long createdAt = parts.length > 2 ? Long.parseLong(parts[2]) : 0L;     // old tokens count as very old
+
+        String revokedSince = redis.opsForValue().get(revokedKey(userId));
+        if (revokedSince != null && createdAt <= Long.parseLong(revokedSince)) {
+            throw invalid();
+        }
+        return new Session(userId, parts[1]);
     }
 
     /** Cancels a refresh token (used at logout). Does nothing if it doesn't exist. */
     public void revoke(String rawToken) {
         redis.delete(key(rawToken));
+    }
+
+    /** "Log out everywhere": every refresh token created until now stops working. */
+    public void revokeAllFor(UUID userId) {
+        redis.opsForValue().set(revokedKey(userId), String.valueOf(System.currentTimeMillis()),
+                Duration.ofDays(refreshTokenDays));
+    }
+
+    private ApiException invalid() {
+        return new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN",
+                "Session expirée. Veuillez vous reconnecter.");
+    }
+
+    private String revokedKey(UUID userId) {
+        return "revoked:since:" + userId;
     }
 
     private String key(String rawToken) {

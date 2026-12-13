@@ -32,6 +32,7 @@ public class AdminManagementService {
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuditService auditService;
+    private final RefreshTokenService refreshTokenService;
     private final SecureRandom random = new SecureRandom();
 
     @Transactional
@@ -82,6 +83,9 @@ public class AdminManagementService {
             adminRepository.save(a);
             auditService.record(actorId, active ? "REACTIVATED_ADMIN" : "DEACTIVATED_ADMIN",
                     "ADMIN", a.getId(), a.getEmail());
+            if (!active) {
+                refreshTokenService.revokeAllFor(a.getId());      // a deactivated admin is logged out everywhere
+            }
         }
         return toSummary(a);
     }
