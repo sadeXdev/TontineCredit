@@ -30,6 +30,7 @@ public class AuthService {
 
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final Duration LOCK_WINDOW = Duration.ofMinutes(15);
+    private static final String PW_CHANGE_PREFIX = "admin:pwchange:";
 
     private final MemberRepository memberRepository;
     private final AdminRepository adminRepository;
@@ -99,12 +100,61 @@ public class AuthService {
                     "Email ou mot de passe incorrect");
         }
 
+        // A new admin must replace the temporary password before anything else
+        if (admin.isMustChangePassword()) {
+            String token = UUID.randomUUID().toString();
+            redis.opsForValue().set(PW_CHANGE_PREFIX + token, admin.getId().toString(), Duration.ofMinutes(10));
+            return new AdminLoginOutcome(null, "password_change_required", token);
+        }
+
         if (!twoFactorService.isEnabled()) {
             redis.delete(failKey);
             return new AdminLoginOutcome(finishAdminLogin(admin), null, null);
         }
 
         // The failure counter stays until the second step succeeds, so wrong codes count too
+        TwoFactorService.Challenge c = twoFactorService.openChallenge(admin);
+        return new AdminLoginOutcome(null, c.status(), c.id());
+    }
+
+    // ---------------------------------------------------------------
+    // Admin login, when the password is only a temporary one
+    // ---------------------------------------------------------------
+    @Transactional
+    public AdminLoginOutcome adminChangeTemporaryPassword(String token, String newPassword) {
+        String adminId = redis.opsForValue().get(PW_CHANGE_PREFIX + token);
+        if (adminId == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CHALLENGE",
+                    "Session expirée. Reconnectez-vous.");
+        }
+        Admin admin = adminRepository.findById(UUID.fromString(adminId))
+                .filter(Admin::isActive)
+                .filter(Admin::isMustChangePassword)
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CHALLENGE",
+                        "Session expirée. Reconnectez-vous."));
+
+        if (newPassword.length() < 12 || !newPassword.matches(".*[0-9].*")
+                || !newPassword.matches(".*[^A-Za-z0-9].*")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "WEAK_PASSWORD",
+                    "Le mot de passe doit avoir au moins 12 caractères, un chiffre et un caractère spécial");
+        }
+        if (passwordEncoder.matches(newPassword, admin.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "SAME_PASSWORD",
+                    "Choisissez un mot de passe différent du mot de passe temporaire");
+        }
+
+        admin.setPasswordHash(passwordEncoder.encode(newPassword));
+        admin.setMustChangePassword(false);
+        adminRepository.save(admin);
+        redis.delete(PW_CHANGE_PREFIX + token);                  // single use
+        redis.delete(adminFailKey(admin.getEmail()));
+        auditService.record(admin.getId(), "ADMIN_PASSWORD_CHANGED", "ADMIN", admin.getId(),
+                "Mot de passe temporaire remplacé");
+
+        // The login continues exactly as if the password had just been entered
+        if (!twoFactorService.isEnabled()) {
+            return new AdminLoginOutcome(finishAdminLogin(admin), null, null);
+        }
         TwoFactorService.Challenge c = twoFactorService.openChallenge(admin);
         return new AdminLoginOutcome(null, c.status(), c.id());
     }

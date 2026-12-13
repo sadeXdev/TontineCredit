@@ -35,6 +35,7 @@ import td.tontinecredit.api.dto.request.TwoFactorCodeRequest;
 import td.tontinecredit.api.dto.response.AdminLoginStepResponse;
 import td.tontinecredit.api.dto.response.TwoFactorEnrolledResponse;
 import td.tontinecredit.api.dto.response.TwoFactorSetupResponse;
+import td.tontinecredit.api.dto.request.AdminPasswordChangeRequest;
 
 
 @RestController
@@ -100,6 +101,15 @@ public class AuthController {
         ResponseEntity<LoginResponse> login = respond(r.tokens(), false);   // also sets the cookie
         return ResponseEntity.ok().headers(login.getHeaders())
                 .body(new TwoFactorEnrolledResponse(login.getBody(), r.recoveryCodes()));
+    }
+
+    @PostMapping("/admin/password/change")
+    public ResponseEntity<?> adminPasswordChange(@Valid @RequestBody AdminPasswordChangeRequest req) {
+        AuthService.AdminLoginOutcome o = authService.adminChangeTemporaryPassword(req.challengeId(), req.newPassword());
+        if (o.tokens() != null) {                       // only when 2FA is switched off in dev
+            return respond(o.tokens(), false);
+        }
+        return ResponseEntity.ok(new AdminLoginStepResponse(o.status(), o.challengeId()));
     }
 
     @PostMapping("/mfi/register")
