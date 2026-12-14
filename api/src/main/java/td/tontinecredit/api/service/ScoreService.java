@@ -47,7 +47,7 @@ public class ScoreService {
     public ScoreResponse myScore(UUID memberId, String lang) {
         Member member = findMember(memberId);
         ScoreResult r = compute(member);
-        String band = r.score() == null ? null : (r.provisional() ? "Provisoire" : r.band());
+        String band = r.score() == null ? null : (r.provisional() ? ScoreTips.provisionalLabel(lang) : r.band());
         return new ScoreResponse(r.score(), band, r.provisional(), r.confidence(),
                 r.qualifyingCycles(), params.getLenderMinCycles(), r.factors(),
                 ScoreTips.forResult(r, lang), LocalDateTime.now());

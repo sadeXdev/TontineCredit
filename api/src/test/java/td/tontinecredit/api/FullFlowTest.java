@@ -335,6 +335,7 @@ class FullFlowTest {
         reportFlow();
         anomalyFlow();
         suspendLender();
+        backendExtras();
     }
 
     // ---------------------------------------------------------------- treasurer vote
@@ -474,6 +475,189 @@ class FullFlowTest {
         int after = (int) Math.round(MiniJson.num(r.json(), "score"));
         System.out.println("   treasurer score after the penalty: " + after);
         ok("the penalty did not raise the treasurer's score", after <= treasurerScoreBefore);
+    }
+
+    // ---------------------------------------------------------------- steps 14-19: vouching, penalty, board
+
+    private void backendExtras() {
+        step("Settings: the admin-verification switch (Super Admin only)");
+        String superToken = superAdminToken();
+        R r = call("GET", "/admin/settings/group-verification", superToken, null);
+        must("super admin reads the switch", r, 200);
+        must("super admin turns it off", call("PUT", "/admin/settings/group-verification", superToken, j("enabled", false)), 200);
+        must("super admin turns it back on", call("PUT", "/admin/settings/group-verification", superToken, j("enabled", true)), 200);
+        ok("a normal admin cannot touch the switch",
+                call("PUT", "/admin/settings/group-verification", adminToken, j("enabled", false)).status == 403);
+        ok("a member cannot touch the switch",
+                call("PUT", "/admin/settings/group-verification", m[0].token, j("enabled", false)).status == 403);
+
+        // ---- upgrade path: the admin-verified group of part 1 gets an organic voucher
+        step("Vouching: an admin-verified group upgrades to an organic voucher (m[3] has 3 cycles)");
+        r = call("POST", "/groups/" + groupId + "/vouching", m[0].token, j("voucherId", m[3].id));
+        ok("manager proposes m[3] as voucher for group 1 (got " + r.status + ")", ok2xx(r));
+        must("voucher accepts", call("POST", "/groups/" + groupId + "/vouching/respond", m[3].token, j("accept", true)), 200);
+        ok("group 1 is now organic with m[3] as voucher",
+                "organic".equals(jdbc.queryForObject("SELECT vouching_type FROM tontine_group WHERE id = ?::uuid", String.class, groupId))
+                && m[3].id.equals(jdbc.queryForObject("SELECT voucher_id::text FROM tontine_group WHERE id = ?::uuid", String.class, groupId)));
+
+        // ---- a brand new group that never needs the admin
+        step("Group 2: organic vouching end to end, no admin approval");
+        Mem g2m = m[1], g2t = m[0], g2s = m[2], plain = m[3];     // manager, treasurer, secretary, plain member (the voucher)
+        r = call("POST", "/groups", g2m.token, j("name", "Organic " + UUID.randomUUID().toString().substring(0, 5),
+                "contributionAmount", 10000, "frequency", "weekly", "maxMembers", 5));
+        ok("manager creates group 2 (got " + r.status + ")", ok2xx(r));
+        String g2 = r.s("id");
+        for (Mem x : new Mem[] {g2t, g2s, plain}) {
+            ok("invite " + x.name, ok2xx(call("POST", "/groups/" + g2 + "/invitations", g2m.token, j("phoneNumber", x.phone))));
+            must(x.name + " accepts", call("POST", "/groups/" + g2 + "/invitations/accept", x.token, null), 200);
+        }
+        must("roles", call("PUT", "/groups/" + g2 + "/roles", g2m.token,
+                j("treasurerId", g2t.id, "secretaryId", g2s.id)), 200);
+        must("rotation (the secretary receives cycle 1)", call("PUT", "/groups/" + g2 + "/rotation", g2m.token,
+                j("memberIds", List.of(g2s.id, g2t.id, g2m.id, plain.id))), 200);
+
+        ok("a group cannot activate without any approval",
+                call("POST", "/groups/" + g2 + "/activate", g2m.token,
+                        j("firstCycleDate", LocalDate.now().plusDays(7).toString())).status == 409);
+
+        ok("the manager cannot vouch for his own group",
+                call("POST", "/groups/" + g2 + "/vouching", g2m.token, j("voucherId", g2m.id)).status == 400);
+        ok("a stranger cannot be the voucher",
+                call("POST", "/groups/" + g2 + "/vouching", g2m.token, j("voucherId", m[4].id)).status == 400);
+        ok("a member cannot propose a voucher",
+                call("POST", "/groups/" + g2 + "/vouching", plain.token, j("voucherId", g2s.id)).status == 403);
+        ok("an outsider cannot see the vouching status",
+                call("GET", "/groups/" + g2 + "/vouching", m[4].token, null).status == 404);
+
+        jdbc.update("UPDATE member SET is_flagged = true WHERE id = ?::uuid", g2s.id);
+        ok("a flagged member cannot vouch",
+                call("POST", "/groups/" + g2 + "/vouching", g2m.token, j("voucherId", g2s.id)).status == 409);
+        jdbc.update("UPDATE member SET is_flagged = false WHERE id = ?::uuid", g2s.id);
+
+        r = call("POST", "/groups/" + g2 + "/vouching", g2m.token, j("voucherId", plain.id));
+        ok("manager proposes the plain member (got " + r.status + ")", ok2xx(r));
+        ok("a second proposal while one is open is refused",
+                call("POST", "/groups/" + g2 + "/vouching", g2m.token, j("voucherId", plain.id)).status == 409);
+        ok("someone else cannot answer for the voucher",
+                call("POST", "/groups/" + g2 + "/vouching/respond", g2s.token, j("accept", true)).status == 404);
+        r = call("POST", "/groups/" + g2 + "/vouching/respond", plain.token, j("accept", false));
+        must("the voucher declines", r, 200);
+        ok("status is declined", "declined".equals(r.s("status")));
+        must("manager proposes again", call("POST", "/groups/" + g2 + "/vouching", g2m.token, j("voucherId", plain.id)), 200);
+        r = call("POST", "/groups/" + g2 + "/vouching/respond", plain.token, j("accept", true));
+        must("the voucher accepts", r, 200);
+        ok("group 2 is organic", "organic".equals(r.s("groupVouching")));
+        ok("a second voucher is refused",
+                call("POST", "/groups/" + g2 + "/vouching", g2m.token, j("voucherId", g2s.id)).status == 409);
+        ok("admin approval is refused on a vouched group",
+                call("POST", "/admin/groups/" + g2 + "/approve", adminToken, j("note", "should not work")).status == 409);
+
+        r = call("POST", "/groups/" + g2 + "/activate", g2m.token,
+                j("firstCycleDate", LocalDate.now().plusDays(7).toString()));
+        ok("group 2 activates with no admin involved (got " + r.status + ")", ok2xx(r));
+
+        // ---- announcement board
+        step("Announcements: who can post, retract, and the database guard");
+        r = call("POST", "/groups/" + g2 + "/announcements", g2m.token,
+                j("title", "Reunion samedi", "body", "Chez le tresorier a 15h.", "notify", true));
+        ok("manager posts (got " + r.status + ")", ok2xx(r));
+        String annId = r.s("id");
+        ok("treasurer posts", ok2xx(call("POST", "/groups/" + g2 + "/announcements", g2t.token,
+                j("title", "Rappel", "body", "Apportez vos cotisations.", "notify", false))));
+        ok("secretary posts", ok2xx(call("POST", "/groups/" + g2 + "/announcements", g2s.token,
+                j("title", "Compte rendu", "body", "Le compte rendu est pret.", "notify", false))));
+        ok("a plain member cannot post",
+                call("POST", "/groups/" + g2 + "/announcements", plain.token, j("title", "x", "body", "y", "notify", false)).status == 403);
+        ok("an outsider gets 404",
+                call("GET", "/groups/" + g2 + "/announcements", m[4].token, null).status == 404);
+        ok("a blank title is refused",
+                call("POST", "/groups/" + g2 + "/announcements", g2m.token, j("title", "   ", "body", "y", "notify", false)).status == 400);
+        r = call("GET", "/groups/" + g2 + "/announcements", plain.token, null);
+        must("a plain member reads the board", r, 200);
+        ok("three posts, newest first", MiniJson.size(r.json(), "data") == 3
+                && "Compte rendu".equals(MiniJson.str(r.json(), "data.0.title")));
+        ok("the notified post sent an SMS to the plain member",
+                SMS.stream().anyMatch(s -> s[0].equals(plain.phone) && s[1].contains("Reunion samedi")));
+
+        ok("the secretary cannot retract the manager's post",
+                call("POST", "/groups/" + g2 + "/announcements/" + annId + "/retract", g2s.token, null).status == 403);
+        r = call("POST", "/groups/" + g2 + "/announcements/" + annId + "/retract", g2m.token, null);
+        must("the author retracts", r, 200);
+        ok("a retracted post hides its text", r.s("body") == null);
+        ok("retracting twice is refused",
+                call("POST", "/groups/" + g2 + "/announcements/" + annId + "/retract", g2m.token, null).status == 409);
+        boolean rewritten = true;
+        try {
+            jdbc.update("UPDATE announcement SET body = 'edited' WHERE group_id = ?::uuid", g2);
+        } catch (Exception e) {
+            rewritten = false;
+        }
+        ok("the database refuses to edit an announcement", !rewritten);
+        boolean deleted = true;
+        try {
+            jdbc.update("DELETE FROM announcement WHERE group_id = ?::uuid", g2);
+        } catch (Exception e) {
+            deleted = false;
+        }
+        ok("the database refuses to delete an announcement", !deleted);
+
+        // ---- the voucher answers for a fraudulent group
+        step("Voucher penalty: recipient fraud in group 2 also penalizes the voucher");
+        List<String> before = new ArrayList<>();
+        r = call("GET", "/admin/disputes?status=open&size=100", adminToken, null);
+        for (int i = 0; i < MiniJson.size(r.json(), "data"); i++) before.add(MiniJson.str(r.json(), "data." + i + ".id"));
+
+        for (Mem payer : new Mem[] {g2m, g2t, g2s, plain}) {
+            Mem recorder = (payer == g2t) ? g2m : g2t;
+            r = call("POST", "/groups/" + g2 + "/cycles/1/contributions", recorder.token, j("memberId", payer.id));
+            must(payer.name + " pays cycle 1", r, 200);
+            String pid = r.s("payments.-1.id");
+            must(payer.name + " confirms", call("POST", "/groups/" + g2 + "/cycles/1/payments/" + pid + "/confirm",
+                    payer.token, null), 200);
+        }
+        String po = "/groups/" + g2 + "/cycles/1/payout";
+        must("treasurer records the payout", call("POST", po, g2t.token, j("amount", 40000)), 200);
+        must("the secretary says he did not receive it", call("POST", po + "/recipient-response", g2s.token,
+                j("confirmed", false, "reason", "Rien recu.")), 200);
+        ok("treasurer gives his statement", ok2xx(call("POST", po + "/dispute/statement", g2t.token,
+                j("statement", "Tout a ete remis."))));
+
+        String dId = null;
+        r = call("GET", "/admin/disputes?status=open&size=100", adminToken, null);
+        for (int i = 0; i < MiniJson.size(r.json(), "data"); i++) {
+            String id = MiniJson.str(r.json(), "data." + i + ".id");
+            if (!before.contains(id)) dId = id;
+        }
+        ok("the new dispute is in the admin list", dId != null);
+        must("admin resolves it as recipient fraud", call("POST", "/admin/disputes/" + dId + "/resolve", adminToken,
+                j("resolutionType", "recipient_fraud", "note", "Fraude du beneficiaire, test automatique.")), 200);
+
+        ok("the recipient has a recipient_fraud penalty", 1 == jdbc.queryForObject(
+                "SELECT count(*) FROM score_penalty WHERE member_id = ?::uuid AND kind = 'recipient_fraud'",
+                Integer.class, g2s.id));
+        ok("the voucher has a voucher_fraud penalty of 10%", 1 == jdbc.queryForObject(
+                "SELECT count(*) FROM score_penalty WHERE member_id = ?::uuid AND kind = 'voucher_fraud' AND percent = 10",
+                Integer.class, plain.id));
+        ok("group 2 is suspended", "suspended".equals(
+                jdbc.queryForObject("SELECT status FROM tontine_group WHERE id = ?::uuid", String.class, g2)));
+    }
+
+    /** A fresh Super Admin, created in the database and enrolled in 2FA (enrolment logs it in). */
+    private String superAdminToken() {
+        String email = "super-" + UUID.randomUUID().toString().substring(0, 8) + "@test.td";
+        String pass = "Super#Flow2026";
+        jdbc.update("INSERT INTO admin (id, full_name, email, password_hash, role) VALUES (gen_random_uuid(), ?, ?, ?, 'super_admin')",
+                "Flow Super Admin", email, encoder.encode(pass));
+        R r = call("POST", "/auth/admin/login", null, j("email", email, "password", pass));
+        String challenge = r.s("challengeId");
+        r = call("POST", "/auth/admin/2fa/setup", null, j("challengeId", challenge));
+        String secret = r.s("secret");
+        r = call("POST", "/auth/admin/2fa/setup/confirm", null,
+                j("challengeId", challenge, "code", Totp.code(secret, Totp.stepAt(System.currentTimeMillis()))));
+        must("super admin enrolled in 2FA", r, 200);
+        String token = r.s("login.accessToken");
+        ok("super admin received a token", token != null);
+        return token;
     }
 
     // ---------------------------------------------------------------- lender (MFI)

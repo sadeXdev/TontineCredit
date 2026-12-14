@@ -44,6 +44,7 @@ public class DisputeService {
     private static final int MAX_PAGE_SIZE = 100;
     private static final int TREASURER_FRAUD_PENALTY = 30;
     private static final int RECIPIENT_FRAUD_PENALTY = 50;
+    private static final int VOUCHER_FRAUD_PENALTY = 10;
     private static final int WARNINGS_BEFORE_BAN = 3;
 
     private final DisputeRepository disputeRepository;
@@ -163,10 +164,12 @@ public class DisputeService {
                 Member m = memberRepository.findById(d.getRecordedBy()).orElseThrow(this::notFound);
                 m.setTreasurerBanned(true);
                 memberRepository.save(m);
+                penalizeVoucher(g, dp, d.getRecordedBy());
                 suspend(g);
             }
             case "recipient_fraud" -> {
                 addPenalty(d.getRecipientId(), RECIPIENT_FRAUD_PENALTY, "recipient_fraud", dp);
+                penalizeVoucher(g, dp, d.getRecipientId());
                 suspend(g);
             }
             default -> throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_RESOLUTION",
@@ -204,6 +207,15 @@ public class DisputeService {
     private void suspend(TontineGroup g) {
         g.setStatus("suspended");
         groupRepository.save(g);
+    }
+
+    /** The voucher answers for the group. Skipped when the voucher is the fraudster (already penalized). */
+    private void penalizeVoucher(TontineGroup g, Dispute dp, UUID alreadyPenalized) {
+        if ("organic".equals(g.getVouchingType())
+                && g.getVoucherId() != null
+                && !g.getVoucherId().equals(alreadyPenalized)) {
+            addPenalty(g.getVoucherId(), VOUCHER_FRAUD_PENALTY, "voucher_fraud", dp);
+        }
     }
 
     private void addPenalty(UUID memberId, int percent, String kind, Dispute dp) {

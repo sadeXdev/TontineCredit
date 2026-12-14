@@ -1,3 +1,7 @@
+logging:
+  level:
+    td.tontinecredit: DEBUG
+
 spring:
   datasource:
     url: jdbc:postgresql://127.0.0.1:5434/tontinecredit
@@ -30,9 +34,6 @@ app:
     second-super-admin:
       email: ${SUPERADMIN2_EMAIL:}
       password: ${SUPERADMIN2_PASSWORD:}
-  logging:
-    level:
-      td.tontinecredit: DEBUG
   score:
     weight-post: 0.30
     weight-consistency: 0.25
@@ -47,6 +48,16 @@ app:
     band-fair: 600
     band-good: 700
     band-excellent: 800
+  sms:
+    provider: ${SMS_PROVIDER:log}
+    africastalking:
+      username: ${AT_USERNAME:}
+      api-key: ${AT_API_KEY:}
+      sender-id: ${AT_SENDER_ID:}
+      base-url: ${AT_BASE_URL:https://api.africastalking.com}
+  email:
+    provider: ${EMAIL_PROVIDER:log}
+    from: ${EMAIL_FROM:no-reply@tontinecredit.td}
   anomaly:
     many-groups-count: 2
     burst-lookups: 2
