@@ -132,11 +132,16 @@ public class GroupService {
             return;
         }
 
-        // Yourself, or already invited/member: do nothing, say nothing.
-        // The caller always gets the same answer (no leak about who is registered).
-        if (invitee.getId().equals(callerId)
-                || membershipRepository.existsByGroupIdAndMemberId(groupId, invitee.getId())) {
-            return;
+        // These two answers reveal nothing: it is the caller's own phone, or a person the
+        // manager already invited and can see in the member list. Any other number, registered
+        // or not, still gets the same neutral answer.
+        if (invitee.getId().equals(callerId)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CANNOT_INVITE_YOURSELF",
+                    "Vous ne pouvez pas vous inviter vous-même : vous êtes déjà le manager.");
+        }
+        if (membershipRepository.existsByGroupIdAndMemberId(groupId, invitee.getId())) {
+            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_IN_GROUP",
+                    "Cette personne a déjà été invitée ou a déjà répondu à une invitation pour ce groupe.");
         }
 
         GroupMembership m = new GroupMembership();
