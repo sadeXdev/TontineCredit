@@ -11,20 +11,26 @@ export default function Home() {
   const [groups, setGroups] = useState(null)
   const [invitations, setInvitations] = useState([])
 const [awaiting, setAwaiting] = useState([])
+  const [payoutTasks, setPayoutTasks] = useState([])
+  const [swapTasks, setSwapTasks] = useState([])
   const [error, setError] = useState(null)
 
   const load = useCallback(async () => {
     try {
-      const [s, g, inv, aw] = await Promise.all([
+      const [s, g, inv, aw, pt, st] = await Promise.all([
         api('/members/me/score?lang=fr'),
         api('/groups'),
         api('/groups/invitations'),
         api('/contributions/awaiting-my-confirmation'),
+        api('/payouts/awaiting-my-response'),
+        api('/swaps/awaiting-my-response'),
       ])
       setScore(s)
       setGroups(g)
       setInvitations(inv)
       setAwaiting(aw)
+      setPayoutTasks(pt)
+      setSwapTasks(st)
     } catch (e) {
       setError(messageOf(e))
     }
@@ -75,7 +81,53 @@ const [awaiting, setAwaiting] = useState([])
           </div>
         </section>
       )}
+      {payoutTasks.length > 0 && (
+        <section>
+          <h2 className="text-sm font-medium uppercase tracking-wide text-ink-500">Versements à confirmer</h2>
+          <div className="mt-4 space-y-4">
+            {payoutTasks.map((p) => (
+              <Link
+                key={`${p.groupId}-${p.cycleNumber}`}
+                to={`/groups/${p.groupId}/cycles/${p.cycleNumber}`}
+                className="block rounded-md border border-slate-200 bg-white p-6 hover:border-slate-300"
+              >
+                <p className="text-ink-800">
+                  {p.type === 'recipient' ? 'Confirmez la réception' : 'Confirmez en tant que témoin'} de{' '}
+                  <span className="font-mono">{fcfa(p.amount)}</span> pour « {p.groupName} », cycle {p.cycleNumber}.
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {swapTasks.length > 0 && (
+        <section>
+          <h2 className="text-sm font-medium uppercase tracking-wide text-ink-500">Échanges en attente</h2>
+          <div className="mt-4 space-y-4">
+            {swapTasks.map((s) => (
+              <article key={s.id} className="rounded-md border border-slate-200 bg-white p-6">
+                <p className="text-ink-800">
+                  Échange proposé : cycle {s.cycleNumberA} ({s.memberAName}) ↔ cycle {s.cycleNumberB} ({s.memberBName})
+                </p>
+                <p className="mt-1 text-sm text-ink-600">« {s.reason} »</p>
+                <p className="mt-2 text-xs text-ink-500">Répondez depuis la page du groupe concerné.</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
       {score && <ScoreSection score={score} />}
+      <section>
+        <h2 className="text-sm font-medium uppercase tracking-wide text-ink-500">Mon compte</h2>
+        <div className="mt-4 flex flex-wrap gap-4">
+          <Link to="/score-reports" className="rounded-md border border-slate-200 bg-white px-6 py-3 text-sm font-medium text-brand-600 hover:border-slate-300">
+            Rapports de score
+          </Link>
+          <Link to="/lender-consent" className="rounded-md border border-slate-200 bg-white px-6 py-3 text-sm font-medium text-brand-600 hover:border-slate-300">
+            Partage prêteurs
+          </Link>
+        </div>
+      </section>
       {groups && <GroupsSection groups={groups} />}
     </Shell>
   )

@@ -36,6 +36,7 @@ export default function Login() {
   return (
     <Page title="Connexion">
       {location.state?.registered && <Notice kind="ok">Compte créé. Vous pouvez vous connecter.</Notice>}
+      {location.state?.recovered && <Notice kind="ok">Mot de passe modifié. Connectez-vous.</Notice>}
       <form onSubmit={submit} className="space-y-4">
         <PhoneField value={phone} onChange={setPhone} />
         <Field
@@ -51,11 +52,27 @@ export default function Login() {
         </Button>
       </form>
       <p className="text-sm text-ink-600">
+        <Link to="/forgot-password" className="font-medium text-brand-600 hover:underline">
+          Mot de passe oublié ?
+        </Link>
+      </p>
+      <p className="text-sm text-ink-600">
         Pas encore de compte ?{' '}
         <Link to="/register" className="font-medium text-brand-600 hover:underline">
           Créer un compte
         </Link>
       </p>
+      <div className="border-t border-slate-200 pt-4">
+        <p className="text-xs text-ink-500">Autres portails</p>
+        <div className="mt-2 flex gap-4">
+          <Link to="/admin/login" className="text-sm font-medium text-ink-600 hover:text-brand-600">
+            Administration
+          </Link>
+          <Link to="/lender/login" className="text-sm font-medium text-ink-600 hover:text-brand-600">
+            Espace prêteur
+          </Link>
+        </div>
+      </div>
     </Page>
   )
 }

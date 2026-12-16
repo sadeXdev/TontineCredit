@@ -1,0 +1,614 @@
+Picked up JAVA_TOOL_OPTIONS: -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8
+[INFO] Scanning for projects...
+[INFO] Loaded 24902 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ------------------------< td.tontinecredit:api >------------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24902 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to MavenFeed (https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/): HTTP Status: 401
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ api ---
+[INFO] Deleting D:\AA FINAL_YEAR_PROJECT_FOLDER\TontineCreditApp\api\target
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (default) @ api ---
+Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13.pom
+Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.13/org.jacoco.core-0.8.13.pom
+Progress (1): 870 BProgress (1): 3.5 kBProgress (1): 3.5 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13.pom (3.5 kB at 28 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.13/org.jacoco.report-0.8.13.pom
+Progress (1): 903 BProgress (1): 1.9 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.13/org.jacoco.report-0.8.13.pom (1.9 kB at 20 kB/s)
+Progress (1): 899 BProgress (1): 969 BProgress (1): 2.1 kB                    Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.13/org.jacoco.core-0.8.13.pom (2.1 kB at 6.7 kB/s)
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar
+Progress (1): 0.5/303 kBProgress (1): 1.9/303 kBProgress (1): 3.3/303 kBProgress (1): 4.7/303 kBProgress (1): 6.0/303 kBProgress (1): 7.4/303 kBProgress (1): 8.2/303 kBProgress (1): 9.6/303 kBProgress (1): 11/303 kB Progress (1): 12/303 kBProgress (1): 14/303 kBProgress (1): 15/303 kBProgress (1): 16/303 kBProgress (1): 18/303 kBProgress (1): 19/303 kBProgress (1): 21/303 kBProgress (1): 22/303 kBProgress (1): 23/303 kBProgress (1): 25/303 kBProgress (1): 26/303 kBProgress (1): 27/303 kBProgress (1): 29/303 kBProgress (1): 30/303 kBProgress (1): 31/303 kBProgress (1): 33/303 kBProgress (1): 34/303 kBProgress (1): 36/303 kBProgress (1): 37/303 kBProgress (1): 38/303 kBProgress (1): 40/303 kBProgress (1): 41/303 kBProgress (1): 42/303 kBProgress (1): 44/303 kBProgress (1): 45/303 kBProgress (1): 47/303 kBProgress (1): 48/303 kBProgress (1): 49/303 kBProgress (1): 51/303 kBProgress (1): 55/303 kBProgress (1): 57/303 kBProgress (1): 62/303 kBProgress (1): 66/303 kBProgress (1): 70/303 kBProgress (1): 74/303 kBProgress (1): 78/303 kBProgress (1): 83/303 kBProgress (1): 87/303 kBProgress (1): 91/303 kBProgress (1): 95/303 kBProgress (1): 100/303 kBProgress (1): 104/303 kBProgress (1): 108/303 kBProgress (1): 112/303 kBProgress (1): 117/303 kBProgress (1): 121/303 kBProgress (1): 123/303 kBProgress (1): 127/303 kBProgress (1): 131/303 kBProgress (1): 136/303 kBProgress (1): 140/303 kBProgress (1): 144/303 kBProgress (1): 148/303 kBProgress (1): 152/303 kBProgress (1): 157/303 kBProgress (1): 161/303 kBProgress (1): 165/303 kBProgress (1): 169/303 kBProgress (1): 174/303 kBProgress (1): 178/303 kBProgress (1): 182/303 kBProgress (1): 186/303 kBProgress (1): 191/303 kBProgress (1): 195/303 kBProgress (1): 199/303 kBProgress (1): 203/303 kBProgress (1): 207/303 kBProgress (1): 212/303 kBProgress (1): 216/303 kBProgress (1): 232/303 kBProgress (1): 249/303 kBProgress (1): 254/303 kBProgress (1): 270/303 kBProgress (1): 287/303 kBProgress (1): 303/303 kBProgress (1): 303 kB                        Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar (303 kB at 561 kB/s)
+Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.13/org.jacoco.report-0.8.13.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-sink-api/1.0/doxia-sink-api-1.0.jar
+Downloading from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.13/org.jacoco.core-0.8.13.jar
+Progress (1): 3.8/10 kBProgress (1): 7.7/10 kBProgress (1): 10 kB    Progress (2): 10 kB | 7.7/131 kBProgress (2): 10 kB | 8.2/131 kBProgress (2): 10 kB | 25/131 kB Progress (2): 10 kB | 41/131 kBProgress (2): 10 kB | 57/131 kB                               Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/doxia/doxia-sink-api/1.0/doxia-sink-api-1.0.jar (10 kB at 85 kB/s)
+Progress (1): 74/131 kBProgress (1): 82/131 kBProgress (1): 98/131 kBProgress (1): 115/131 kBProgress (1): 131/131 kBProgress (1): 131 kB                        Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.report/0.8.13/org.jacoco.report-0.8.13.jar (131 kB at 986 kB/s)
+Progress (1): 0.9/223 kBProgress (1): 2.3/223 kBProgress (1): 3.6/223 kBProgress (1): 5.0/223 kBProgress (1): 6.4/223 kBProgress (1): 7.7/223 kBProgress (1): 8.2/223 kBProgress (1): 9.6/223 kBProgress (1): 11/223 kB Progress (1): 12/223 kBProgress (1): 14/223 kBProgress (1): 15/223 kBProgress (1): 16/223 kBProgress (1): 18/223 kBProgress (1): 19/223 kBProgress (1): 21/223 kBProgress (1): 22/223 kBProgress (1): 23/223 kBProgress (1): 25/223 kBProgress (1): 26/223 kBProgress (1): 27/223 kBProgress (1): 29/223 kBProgress (1): 30/223 kBProgress (1): 31/223 kBProgress (1): 33/223 kBProgress (1): 34/223 kBProgress (1): 36/223 kBProgress (1): 37/223 kBProgress (1): 38/223 kBProgress (1): 40/223 kBProgress (1): 41/223 kBProgress (1): 42/223 kBProgress (1): 44/223 kBProgress (1): 45/223 kBProgress (1): 47/223 kBProgress (1): 48/223 kBProgress (1): 49/223 kBProgress (1): 51/223 kBProgress (1): 52/223 kBProgress (1): 53/223 kBProgress (1): 55/223 kBProgress (1): 59/223 kBProgress (1): 63/223 kBProgress (1): 67/223 kBProgress (1): 72/223 kBProgress (1): 76/223 kBProgress (1): 80/223 kBProgress (1): 84/223 kBProgress (1): 89/223 kBProgress (1): 93/223 kBProgress (1): 97/223 kBProgress (1): 101/223 kBProgress (1): 105/223 kBProgress (1): 110/223 kBProgress (1): 114/223 kBProgress (1): 115/223 kBProgress (1): 119/223 kBProgress (1): 123/223 kBProgress (1): 127/223 kBProgress (1): 132/223 kBProgress (1): 136/223 kBProgress (1): 140/223 kBProgress (1): 144/223 kBProgress (1): 149/223 kBProgress (1): 153/223 kBProgress (1): 157/223 kBProgress (1): 161/223 kBProgress (1): 165/223 kBProgress (1): 170/223 kBProgress (1): 174/223 kBProgress (1): 178/223 kBProgress (1): 182/223 kBProgress (1): 187/223 kBProgress (1): 191/223 kBProgress (1): 195/223 kBProgress (1): 199/223 kBProgress (1): 203/223 kBProgress (1): 208/223 kBProgress (1): 212/223 kBProgress (1): 216/223 kBProgress (1): 220/223 kBProgress (1): 223 kB                        Downloaded from central: https://repo.maven.apache.org/maven2/org/jacoco/org.jacoco.core/0.8.13/org.jacoco.core-0.8.13.jar (223 kB at 529 kB/s)
+[INFO] argLine set to "-javaagent:C:\\Users\\HP\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.13\\org.jacoco.agent-0.8.13-runtime.jar=destfile=D:\\AA FINAL_YEAR_PROJECT_FOLDER\\TontineCreditApp\\api\\target\\jacoco.exec"
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ api ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 22 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 210 source files with javac [debug parameters release 21] to target\classes
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ api ---
+[INFO] skip non existing resourceDirectory D:\AA FINAL_YEAR_PROJECT_FOLDER\TontineCreditApp\api\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 5 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8
+[INFO] Running td.tontinecredit.api.ApiApplicationTests
+00:13:33.367 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [td.tontinecredit.api.ApiApplicationTests]: ApiApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:13:34.211 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration td.tontinecredit.api.ApiApplication for test class td.tontinecredit.api.ApiApplicationTests
+00:13:34.639 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [td.tontinecredit.api.ApiApplicationTests]: ApiApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:13:34.649 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration td.tontinecredit.api.ApiApplication for test class td.tontinecredit.api.ApiApplicationTests
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T00:13:37.522+02:00  INFO 3968 --- [tontinecredit-api] [           main] t.tontinecredit.api.ApiApplicationTests  : Starting ApiApplicationTests using Java 25.0.2 with PID 3968 (started by HP in D:\AA FINAL_YEAR_PROJECT_FOLDER\TontineCreditApp\api)
+2026-12-16T00:13:37.525+02:00 DEBUG 3968 --- [tontinecredit-api] [           main] t.tontinecredit.api.ApiApplicationTests  : Running with Spring Boot v4.1.2, Spring v7.0.10
+2026-12-16T00:13:37.530+02:00  INFO 3968 --- [tontinecredit-api] [           main] t.tontinecredit.api.ApiApplicationTests  : The following 1 profile is active: "dev"
+2026-12-16T00:13:46.227+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-16T00:13:46.232+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-16T00:13:47.357+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1088 ms. Found 21 JPA repository interfaces.
+2026-12-16T00:13:47.578+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-16T00:13:47.582+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-16T00:13:47.675+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.AdminAuditLogRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.676+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.AdminRecoveryCodeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.677+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.AdminRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.678+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.AnomalyFlagRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.678+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.ContributionPaymentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.679+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.ContributionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.680+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.CycleRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.683+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.CycleSwapRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.684+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.DisputeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.685+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.DisputeStatementRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.687+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.DistributionConfirmationRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.688+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.GroupMembershipRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.688+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.GroupPhoneInvitationRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.689+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.MemberRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.690+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.MfiAccessLogRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.690+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.MfiRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.691+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.PlatformSettingRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.691+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.PotDistributionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.692+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.ScorePenaltyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.693+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.ScoreReportRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.693+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.TontineGroupRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:13:47.693+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 60 ms. Found 0 Redis repository interfaces.
+2026-12-16T00:13:51.164+02:00  INFO 3968 --- [tontinecredit-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-16T00:13:51.994+02:00  INFO 3968 --- [tontinecredit-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@191a8997
+2026-12-16T00:13:51.999+02:00  INFO 3968 --- [tontinecredit-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-16T00:13:52.398+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5434/tontinecredit (PostgreSQL 16.15)
+2026-12-16T00:13:53.233+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 22 migrations (execution time 00:00.382s)
+2026-12-16T00:13:53.317+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 22
+2026-12-16T00:13:53.326+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-16T00:13:53.834+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-16T00:13:54.111+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-16T00:13:56.522+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-16T00:13:56.921+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5434/tontinecredit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.15
+	Default catalog/schema: tontinecredit/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-16T00:14:02.461+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-16T00:14:02.863+02:00  INFO 3968 --- [tontinecredit-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T00:14:03.184+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-16T00:14:18.096+02:00  WARN 3968 --- [tontinecredit-api] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 432ac395-d761-4669-aeb8-1d22024ff1a4
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-16T00:14:18.115+02:00  INFO 3968 --- [tontinecredit-api] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-16T00:14:22.135+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-16T00:14:22.578+02:00  INFO 3968 --- [tontinecredit-api] [           main] t.tontinecredit.api.ApiApplicationTests  : Started ApiApplicationTests in 47.431 seconds (process running for 61.729)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\HP\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 52.71 s -- in td.tontinecredit.api.ApiApplicationTests
+[INFO] Running td.tontinecredit.api.FullFlowTest
+2026-12-16T00:14:24.915+02:00  INFO 3968 --- [tontinecredit-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration td.tontinecredit.api.ApiApplication for test class td.tontinecredit.api.FullFlowTest
+2026-12-16T00:14:24.921+02:00  INFO 3968 --- [tontinecredit-api] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration td.tontinecredit.api.ApiApplication for test class td.tontinecredit.api.FullFlowTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-16T00:14:26.776+02:00  INFO 3968 --- [tontinecredit-api] [           main] td.tontinecredit.api.FullFlowTest        : Starting FullFlowTest using Java 25.0.2 with PID 3968 (started by HP in D:\AA FINAL_YEAR_PROJECT_FOLDER\TontineCreditApp\api)
+2026-12-16T00:14:26.779+02:00 DEBUG 3968 --- [tontinecredit-api] [           main] td.tontinecredit.api.FullFlowTest        : Running with Spring Boot v4.1.2, Spring v7.0.10
+2026-12-16T00:14:26.780+02:00  INFO 3968 --- [tontinecredit-api] [           main] td.tontinecredit.api.FullFlowTest        : The following 1 profile is active: "dev"
+2026-12-16T00:14:29.158+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-16T00:14:29.158+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-16T00:14:29.345+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 176 ms. Found 21 JPA repository interfaces.
+2026-12-16T00:14:29.395+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-16T00:14:29.395+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-16T00:14:29.435+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.AdminAuditLogRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.435+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.AdminRecoveryCodeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.435+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.AdminRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.436+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.AnomalyFlagRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.436+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.ContributionPaymentRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.436+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.ContributionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.437+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.CycleRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.438+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.CycleSwapRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.438+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.DisputeRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.438+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.DisputeStatementRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.438+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.DistributionConfirmationRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.438+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.GroupMembershipRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.438+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.GroupPhoneInvitationRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.438+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.MemberRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.439+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.MfiAccessLogRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.439+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.MfiRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.439+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.PlatformSettingRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.439+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.PotDistributionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.441+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.ScorePenaltyRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.441+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.ScoreReportRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.441+02:00  INFO 3968 --- [tontinecredit-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface td.tontinecredit.api.repository.TontineGroupRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-16T00:14:29.441+02:00  INFO 3968 --- [tontinecredit-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 41 ms. Found 0 Redis repository interfaces.
+2026-12-16T00:14:30.597+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-16T00:14:30.663+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-16T00:14:30.664+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-16T00:14:30.927+02:00  INFO 3968 --- [tontinecredit-api] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 4138 ms
+2026-12-16T00:14:31.452+02:00  INFO 3968 --- [tontinecredit-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-16T00:14:31.507+02:00  INFO 3968 --- [tontinecredit-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@14407af6
+2026-12-16T00:14:31.507+02:00  INFO 3968 --- [tontinecredit-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-16T00:14:31.509+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5434/tontinecredit (PostgreSQL 16.15)
+2026-12-16T00:14:31.617+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 22 migrations (execution time 00:00.052s)
+2026-12-16T00:14:31.711+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 22
+2026-12-16T00:14:31.712+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-16T00:14:31.774+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-16T00:14:31.878+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-16T00:14:31.902+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5434/tontinecredit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.15
+	Default catalog/schema: tontinecredit/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-16T00:14:32.829+02:00  INFO 3968 --- [tontinecredit-api] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-16T00:14:32.929+02:00  INFO 3968 --- [tontinecredit-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T00:14:36.216+02:00  WARN 3968 --- [tontinecredit-api] [           main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: baa057eb-6a46-4d25-9f1e-cf1369907c12
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-16T00:14:36.226+02:00  INFO 3968 --- [tontinecredit-api] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-16T00:14:39.561+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-16T00:14:39.739+02:00  INFO 3968 --- [tontinecredit-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 54648 (http) with context path '/'
+2026-12-16T00:14:39.769+02:00  INFO 3968 --- [tontinecredit-api] [           main] td.tontinecredit.api.FullFlowTest        : Started FullFlowTest in 13.228 seconds (process running for 78.92)
+
+--- Admin: created from scratch, then 2FA
+2026-12-16T00:14:43.596+02:00  INFO 3968 --- [tontinecredit-api] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-16T00:14:43.598+02:00  INFO 3968 --- [tontinecredit-api] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-16T00:14:43.686+02:00  INFO 3968 --- [tontinecredit-api] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 87 ms
+   ok    admin login answers 200
+   ok    first login asks for 2FA enrolment (got: {"status":"2fa_setup_required","challengeId":"ede81dfe-2180-454e-a9db-16816bff6f57"})
+   ok    2FA setup returns a secret
+   ok    secret is not empty
+   ok    2FA setup confirmed with a real TOTP code
+   ok    8 recovery codes are shown once
+   ok    enrolment also logs the admin in
+   ok    second login asks for the code
+   ok    replaying the code already used is refused
+   ok    a wrong code is refused
+   ok    the next valid code is accepted
+   ok    admin received an access token
+   ok    admin token opens an admin route
+
+--- Members: five fresh accounts (OTP read from the captured SMS)
+   ok    request OTP for Manager Un
+   ok    an OTP SMS was captured for Manager Un
+   ok    register Manager Un (got 201)
+   ok    login Manager Un
+   ok    profile of Manager Un
+   ok    request OTP for Tresorier Deux
+   ok    an OTP SMS was captured for Tresorier Deux
+   ok    register Tresorier Deux (got 201)
+   ok    login Tresorier Deux
+   ok    profile of Tresorier Deux
+   ok    request OTP for Secretaire Trois
+   ok    an OTP SMS was captured for Secretaire Trois
+   ok    register Secretaire Trois (got 201)
+   ok    login Secretaire Trois
+   ok    profile of Secretaire Trois
+   ok    request OTP for Membre Quatre
+   ok    an OTP SMS was captured for Membre Quatre
+   ok    register Membre Quatre (got 201)
+   ok    login Membre Quatre
+   ok    profile of Membre Quatre
+   4 members registered; the 5th is still unknown to the platform
+
+--- Group: create, invite (including an unregistered phone), roles, rotation, approval, activation
+   ok    manager creates the group (got 201)
+   ok    group has an id
+   ok    invite Tresorier Deux
+   ok    invite Secretaire Trois
+   ok    invite Membre Quatre
+   ok    invite a phone that has no account
+   ok    manager sees the waiting list
+   ok    one invitation is waiting
+   ok    the waiting list never shows the full phone number
+   ok    Tresorier Deux accepts
+   ok    Secretaire Trois accepts
+   ok    Membre Quatre accepts
+   ok    request OTP for Membre Cinq
+   ok    an OTP SMS was captured for Membre Cinq
+   ok    register Membre Cinq (got 201)
+2026-12-16T00:15:00.831+02:00  INFO 3968 --- [tontinecredit-api] [   scheduling-1] t.t.api.service.AnomalyScanJob           : Anomaly scan finished: {MANY_GROUPS_FAST=0, SYNCHRONIZED_GROUP=1, SHARED_DEVICE=0, TREASURER_DISPUTES=0, LOOKUP_BURST=0}
+   ok    login Membre Cinq
+   ok    profile of Membre Cinq
+   ok    after registering, the waiting list is empty
+   ok    the new member finds the invitation waiting for him
+   ok    member 5 accepts
+   ok    members list
+   ok    five accepted members (got 5)
+   ok    roles: treasurer and secretary
+   ok    rotation order
+   ok    admin approves the group
+   ok    manager activates the group (got 200)
+   ok    cycles list
+   ok    5 cycles were created
+   ok    cycle 1 is active
+
+--- Cycle 1: contributions, payout, confirmations
+   ok    Manager Un pays
+   ok    a payment id came back
+   ok    Manager Un confirms his payment
+   ok    Tresorier Deux pays
+   ok    a payment id came back
+   ok    Tresorier Deux confirms his payment
+   ok    partial payment of 4000 recorded
+   ok    a payment id came back
+   ok    Secretaire Trois confirms his payment
+   ok    the rest is recorded (default = remaining)
+   ok    a payment id came back
+   ok    Secretaire Trois confirms his payment
+   ok    partial + rest = 10000 recorded
+   ok    Membre Quatre pays
+   ok    a payment id came back
+   ok    Membre Quatre confirms his payment
+   ok    a payment is recorded
+   ok    the recorder voids it
+   ok    it is recorded again
+   ok    a payment id came back
+   ok    Membre Cinq confirms his payment
+   ok    payout of 50000 recorded for Membre Quatre
+   ok    recipient confirms receiving the money
+   ok    Manager Un confirms as witness
+   ok    Secretaire Trois confirms as witness
+   ok    payout is completed once enough witnesses agree (status: completed)
+   ok    cycle 1 is completed
+   ok    cycle 2 is now active
+
+--- Cycle 2: contributions, payout, confirmations
+   ok    Manager Un pays
+   ok    a payment id came back
+   ok    Manager Un confirms his payment
+   ok    Tresorier Deux pays
+   ok    a payment id came back
+   ok    Tresorier Deux confirms his payment
+   ok    Secretaire Trois pays
+   ok    a payment id came back
+   ok    Secretaire Trois confirms his payment
+   ok    Membre Quatre pays
+   ok    a payment id came back
+   ok    Membre Quatre confirms his payment
+   ok    Membre Cinq pays
+   ok    a payment id came back
+   ok    Membre Cinq confirms his payment
+   ok    payout of 50000 recorded for Membre Cinq
+   ok    recipient confirms receiving the money
+   ok    Manager Un confirms as witness
+   ok    Secretaire Trois confirms as witness
+   ok    payout is completed once enough witnesses agree (status: completed)
+   ok    cycle 2 is completed
+   ok    cycle 3 is now active
+
+--- Cycle 3: contributions, payout, confirmations
+   ok    Manager Un pays
+   ok    a payment id came back
+   ok    Manager Un confirms his payment
+   ok    Tresorier Deux pays
+   ok    a payment id came back
+   ok    Tresorier Deux confirms his payment
+   ok    Secretaire Trois pays
+   ok    a payment id came back
+   ok    Secretaire Trois confirms his payment
+   ok    Membre Quatre pays
+   ok    a payment id came back
+   ok    Membre Quatre confirms his payment
+   ok    Membre Cinq pays
+   ok    a payment id came back
+   ok    Membre Cinq confirms his payment
+   ok    payout of 50000 recorded for Tresorier Deux
+   ok    recipient confirms receiving the money
+   ok    Secretaire Trois confirms as witness
+   ok    Membre Quatre confirms as witness
+   ok    Membre Cinq confirms as witness
+   ok    payout is completed once enough witnesses agree (status: completed)
+   ok    cycle 3 is completed
+   ok    cycle 4 is now active
+
+--- Score: after 3 completed cycles
+   ok    score of Manager Un
+   Manager Un: score=553 band=poor confidence=low qualifyingCycles=3.0
+   ok    Manager Un has a score between 300 and 850
+   ok    Manager Un has 3 qualifying cycles
+   ok    score of Tresorier Deux
+   Tresorier Deux: score=558 band=poor confidence=low qualifyingCycles=3.0
+   ok    Tresorier Deux has a score between 300 and 850
+   ok    Tresorier Deux has 3 qualifying cycles
+   ok    score of Secretaire Trois
+   Secretaire Trois: score=547 band=poor confidence=low qualifyingCycles=3.0
+   ok    Secretaire Trois has a score between 300 and 850
+   ok    Secretaire Trois has 3 qualifying cycles
+   ok    score of Membre Quatre
+   Membre Quatre: score=546 band=poor confidence=low qualifyingCycles=3.0
+   ok    Membre Quatre has a score between 300 and 850
+   ok    Membre Quatre has 3 qualifying cycles
+   ok    score of Membre Cinq
+   Membre Cinq: score=546 band=poor confidence=low qualifyingCycles=3.0
+   ok    Membre Cinq has a score between 300 and 850
+   ok    Membre Cinq has 3 qualifying cycles
+   ok    the score is also stored on the member row
+
+--- Treasurer vote: propose, cancel, reject, approve, and back again
+   ok    only the manager can propose (got 403)
+   ok    the secretary cannot become treasurer (got 409)
+   ok    the current treasurer cannot be proposed (got 409)
+   ok    manager proposes Membre Quatre
+   ok    3 voters, 2 needed
+   ok    a second open vote is refused (got 409)
+   ok    the treasurer being replaced cannot vote (got 403)
+   ok    the nominee cannot vote (got 403)
+   ok    manager cancels
+   ok    manager proposes again
+   ok    manager votes no
+   ok    still open after one no
+   ok    secretary votes no
+   ok    two no out of three: rejected
+   ok    voting on a closed vote is refused (got 409)
+   ok    manager proposes a third time
+   ok    manager votes yes
+2026-12-16T00:15:06.993+02:00  INFO 3968 --- [tontinecredit-api] [o-auto-1-exec-6] t.t.api.service.TreasurerVoteService     : Treasurer of group 884a580e-9386-41af-8a5d-f37a00c60544 changed by vote: b61bdfea-c58d-4b05-a325-4c730e82eb8d -> 4ef8c491-33d6-4be9-9055-f9e28035c7bd
+   ok    member 5 votes yes
+   ok    two yes out of three: approved
+   ok    the group now has the new treasurer
+   ok    the new treasurer is marked as having been treasurer
+   ok    manager proposes the original treasurer back
+   ok    secretary votes yes
+2026-12-16T00:15:07.491+02:00  INFO 3968 --- [tontinecredit-api] [o-auto-1-exec-9] t.t.api.service.TreasurerVoteService     : Treasurer of group 884a580e-9386-41af-8a5d-f37a00c60544 changed by vote: 4ef8c491-33d6-4be9-9055-f9e28035c7bd -> b61bdfea-c58d-4b05-a325-4c730e82eb8d
+   ok    approved again
+   ok    the original treasurer is back
+   ok    a member reads the vote history
+   ok    history shows 4 votes
+
+--- Swap: cycles 4 and 5 exchange their recipients
+   ok    manager proposes a swap (got 201)
+   ok    swap has an id
+   ok    the other member accepts
+   swap status: applied
+   ok    the swap is no longer pending
+
+--- Cycle 4: the recipient (after the swap) disputes the payout
+   treasurer score before the dispute: 558
+   ok    Manager Un pays cycle 4
+   ok    Manager Un confirms
+   ok    Tresorier Deux pays cycle 4
+   ok    Tresorier Deux confirms
+   ok    Secretaire Trois pays cycle 4
+   ok    Secretaire Trois confirms
+   ok    Membre Quatre pays cycle 4
+   ok    Membre Quatre confirms
+   ok    Membre Cinq pays cycle 4
+   ok    Membre Cinq confirms
+   ok    treasurer records the payout (so the recipient is the swapped member)
+   ok    recipient says he did NOT receive the money
+   payout status: disputed
+   ok    treasurer gives his statement (got 201)
+   ok    admin lists open disputes
+   ok    our dispute is in the admin list
+   ok    admin opens the dispute
+   ok    admin resolves it as a treasurer error
+   treasurer score after the penalty: 558
+   ok    the penalty did not raise the treasurer's score
+
+--- Lender: register, approval, lookup by code, consent, access log
+   ok    MFI registers (got 200)
+   ok    registering the same email again gives the same kind of answer
+   ok    login before approval is refused (got 403)
+   ok    admin approves the MFI
+   ok    login after approval
+   ok    MFI profile
+   ok    a member token cannot use the MFI routes
+   ok    lookup without consent asks for a code (got 202)
+   ok    the member received an SMS code
+   ok    a wrong code is refused
+   ok    the right code shows the score
+   ok    lender sees a score between 300 and 850
+   ok    the same code cannot be used twice
+   ok    an unknown phone gets the same answer (no leak)
+   ok    member turns consent ON
+   ok    with consent the score is shown at once (got 200)
+   ok    member reads the access log
+   ok    the log shows both lookups
+   ok    access log cannot be edited (database refused)
+   ok    access log cannot be deleted (database refused)
+   ok    member turns consent OFF again
+
+--- Report: PDF snapshot, live QR page, view counter, revoke
+   ok    PDF report created
+   ok    the answer is a PDF
+   ok    the secret link was captured from the PDF
+   ok    public JSON page opens without a login
+   printed=546.0 live=546.0 holder=Membre Quatre
+   ok    the live score is a real score
+   ok    printed score equals the live score right now
+   ok    the QR page (HTML) opens
+   ok    member lists his reports
+   ok    the view counter counted both visits (got 2.0)
+   ok    an unknown link gives 404
+   ok    member revokes the report
+   ok    a revoked report gives 410
+
+--- Anomaly flags: lowered thresholds, scan, review
+   ok    admin runs the scan
+   ok    admin lists open flags
+   ok    the treasurer is flagged for disputes
+   ok    the lender is flagged for a burst of lookups
+   ok    scanning again raises nothing new for the same subject
+   ok    still exactly one open flag for the treasurer
+   ok    admin confirms the dispute flag
+   ok    the member row is marked flagged
+   ok    admin dismisses the lookup-burst flag
+
+--- Suspend the lender
+   ok    admin suspends the MFI
+   ok    a suspended lender is refused with the token it already had (got 403)
+   ok    a suspended lender cannot log in again (got 403)
+
+--- Settings: the admin-verification switch (Super Admin only)
+   ok    super admin enrolled in 2FA
+   ok    super admin received a token
+   ok    super admin reads the switch
+   ok    super admin turns it off
+   ok    super admin turns it back on
+   ok    a normal admin cannot touch the switch
+   ok    a member cannot touch the switch
+
+--- Vouching: an admin-verified group upgrades to an organic voucher (m[3] has 3 cycles)
+   ok    manager proposes m[3] as voucher for group 1 (got 200)
+   ok    voucher accepts
+   ok    group 1 is now organic with m[3] as voucher
+
+--- Group 2: organic vouching end to end, no admin approval
+   ok    manager creates group 2 (got 201)
+   ok    invite Manager Un
+   ok    Manager Un accepts
+   ok    invite Secretaire Trois
+   ok    Secretaire Trois accepts
+   ok    invite Membre Quatre
+   ok    Membre Quatre accepts
+   ok    roles
+   ok    rotation (the secretary receives cycle 1)
+   ok    a group cannot activate without any approval
+   ok    the manager cannot vouch for his own group
+   ok    a stranger cannot be the voucher
+   ok    a member cannot propose a voucher
+   ok    an outsider cannot see the vouching status
+   ok    a flagged member cannot vouch
+   ok    manager proposes the plain member (got 200)
+   ok    a second proposal while one is open is refused
+   ok    someone else cannot answer for the voucher
+   ok    the voucher declines
+   ok    status is declined
+   ok    manager proposes again
+   ok    the voucher accepts
+   ok    group 2 is organic
+   ok    a second voucher is refused
+   ok    admin approval is refused on a vouched group
+   ok    group 2 activates with no admin involved (got 200)
+
+--- Announcements: who can post, retract, and the database guard
+   ok    manager posts (got 201)
+   ok    treasurer posts
+   ok    secretary posts
+   ok    a plain member cannot post
+   ok    an outsider gets 404
+   ok    a blank title is refused
+   ok    a plain member reads the board
+   ok    three posts, newest first
+   ok    the notified post sent an SMS to the plain member
+   ok    the secretary cannot retract the manager's post
+   ok    the author retracts
+   ok    a retracted post hides its text
+   ok    retracting twice is refused
+   ok    the database refuses to edit an announcement
+   ok    the database refuses to delete an announcement
+
+--- Voucher penalty: recipient fraud in group 2 also penalizes the voucher
+   ok    Tresorier Deux pays cycle 1
+   ok    Tresorier Deux confirms
+   ok    Manager Un pays cycle 1
+   ok    Manager Un confirms
+   ok    Secretaire Trois pays cycle 1
+   ok    Secretaire Trois confirms
+   ok    Membre Quatre pays cycle 1
+   ok    Membre Quatre confirms
+   ok    treasurer records the payout
+   ok    the secretary says he did not receive it
+   ok    treasurer gives his statement
+   ok    the new dispute is in the admin list
+   ok    admin resolves it as recipient fraud
+   ok    the recipient has a recipient_fraud penalty
+   ok    the voucher has a voucher_fraud penalty of 10%
+   ok    group 2 is suspended
+
+=== FULL FLOW: 312 checks passed ===
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 52.54 s -- in td.tontinecredit.api.FullFlowTest
+[INFO] Running td.tontinecredit.api.scoring.ScoreEngineTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.806 s -- in td.tontinecredit.api.scoring.ScoreEngineTest
+[INFO] Running td.tontinecredit.api.scoring.ScoreTipsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in td.tontinecredit.api.scoring.ScoreTipsTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (report) @ api ---
+[INFO] Loading execution data file D:\AA FINAL_YEAR_PROJECT_FOLDER\TontineCreditApp\api\target\jacoco.exec
+[INFO] Analyzed bundle '' with 185 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:18 min
+[INFO] Finished at: 2026-12-16T00:15:26+02:00
+[INFO] ------------------------------------------------------------------------

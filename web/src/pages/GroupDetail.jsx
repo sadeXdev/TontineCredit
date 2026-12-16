@@ -2,21 +2,26 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { messageOf } from '../lib/errors'
-import { CYCLE_STATUS, FREQUENCY, GROUP_STATUS, ROLE, dateFr, fcfa } from '../lib/format'
+import { useAuth } from '../auth/AuthContext'
+import { CYCLE_STATUS, FREQUENCY, GROUP_STATUS, ROLE, SWAP_STATUS, VOTE_STATUS, dateFr, fcfa } from '../lib/format'
 import Shell from '../Shell'
-import { Button, Notice, PhoneField } from '../ui'
+import { Button, Field, Notice, PhoneField } from '../ui'
 
 const MEMBER_STATUS = { accepted: 'Accepté', invited: 'Invité', declined: 'Refusé' }
 const H2 = 'text-sm font-medium uppercase tracking-wide text-ink-500'
 
 export default function GroupDetail() {
   const { id } = useParams()
+  const { user } = useAuth()
   const [group, setGroup] = useState(null)
   const [members, setMembers] = useState([])
   const [waiting, setWaiting] = useState([])
   const [rotation, setRotation] = useState(null)
   const [vouching, setVouching] = useState(null)
   const [cycles, setCycles] = useState([])
+  const [announcements, setAnnouncements] = useState(null)
+  const [swaps, setSwaps] = useState([])
+  const [vote, setVote] = useState(null)
   const [error, setError] = useState(null)
 
   const load = useCallback(async () => {
@@ -31,7 +36,12 @@ export default function GroupDetail() {
       if (g.myRole === 'manager' && g.status === 'pending') {
         setWaiting(await api(`/groups/${id}/invitations/pending`))
       }
-      if (g.status !== 'pending') setCycles(await api(`/groups/${id}/cycles`))
+      if (g.status !== 'pending') {
+        setCycles(await api(`/groups/${id}/cycles`))
+        setAnnouncements(await api(`/groups/${id}/announcements?page=0&pageSize=20`))
+        setSwaps(await api(`/groups/${id}/swaps`))
+        try { setVote(await api(`/groups/${id}/treasurer-votes`)) } catch { setVote(null) }
+      }
     } catch (e) {
       setError(messageOf(e))
     }
@@ -84,6 +94,10 @@ export default function GroupDetail() {
             />
           )}
 
+          {pending && vouching && !vouching.groupVouching && (
+            <VouchingSection groupId={id} vouching={vouching} accepted={accepted} isManager={isManager} userId={user.id} onChange={load} />
+          )}
+
           {isManager && pending && (
             <ActivationSection
               groupId={id}
@@ -95,6 +109,18 @@ export default function GroupDetail() {
           )}
 
           {cycles.length > 0 && <CyclesSection groupId={id} cycles={cycles} />}
+
+          {announcements && (
+            <AnnouncementsSection groupId={id} data={announcements} isManager={isManager} onChange={load} />
+          )}
+
+          {!pending && (
+            <SwapsSection groupId={id} swaps={swaps} cycles={cycles} userId={user.id} onChange={load} />
+          )}
+
+          {!pending && (
+            <TreasurerVoteSection groupId={id} votes={vote} accepted={accepted} isManager={isManager} userId={user.id} onChange={load} />
+          )}
         </>
       )}
     </Shell>
@@ -421,6 +447,449 @@ function CyclesSection({ groupId, cycles }) {
           ))}
         </tbody>
       </table>
+    </section>
+  )
+}
+
+function VouchingSection({ groupId, vouching, accepted, isManager, userId, onChange }) {
+  const [voucherId, setVoucherId] = useState('')
+  const [error, setError] = useState(null)
+  const [info, setInfo] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const isVoucher = vouching.voucherId === userId
+
+  async function request(e) {
+    e.preventDefault()
+    setError(null)
+    setInfo(null)
+    setBusy(true)
+    try {
+      await api(`/groups/${groupId}/vouching`, { method: 'POST', body: { voucherId } })
+      setInfo('Demande de parrainage envoyée.')
+      await onChange()
+    } catch (err) { setError(messageOf(err)) } finally { setBusy(false) }
+  }
+
+  async function respond(accept) {
+    setError(null)
+    setBusy(true)
+    try {
+      await api(`/groups/${groupId}/vouching/respond`, { method: 'POST', body: { accept } })
+      await onChange()
+    } catch (err) { setError(messageOf(err)) } finally { setBusy(false) }
+  }
+
+  async function cancel() {
+    setError(null)
+    setBusy(true)
+    try {
+      await api(`/groups/${groupId}/vouching/cancel`, { method: 'POST' })
+      setInfo('Demande annulée.')
+      await onChange()
+    } catch (err) { setError(messageOf(err)) } finally { setBusy(false) }
+  }
+
+  return (
+    <section className="max-w-md space-y-4">
+      <h2 className={H2}>Parrainage</h2>
+      {vouching.status === 'none' && isManager && (
+        <form onSubmit={request} className="space-y-4">
+          <p className="text-sm text-ink-600">Demandez à un membre d'un autre groupe de parrainer le vôtre.</p>
+          <label className="block">
+            <span className="text-sm font-medium text-ink-800">ID du parrain</span>
+            <input
+              type="text"
+              value={voucherId}
+              onChange={(e) => setVoucherId(e.target.value)}
+              placeholder="UUID du membre parrain"
+              className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </label>
+          <Button type="submit" disabled={busy || !voucherId}>Demander le parrainage</Button>
+        </form>
+      )}
+      {vouching.status === 'pending' && (
+        <div className="space-y-3">
+          <p className="text-sm text-ink-600">
+            Demande de parrainage en attente{vouching.voucherName && ` de ${vouching.voucherName}`}.
+          </p>
+          {isVoucher && (
+            <div className="flex gap-3">
+              <Button onClick={() => respond(true)} disabled={busy}>Accepter</Button>
+              <Button variant="secondary" onClick={() => respond(false)} disabled={busy}>Refuser</Button>
+            </div>
+          )}
+          {isManager && (
+            <button onClick={cancel} disabled={busy} className="text-sm text-red-600 hover:underline">
+              Annuler la demande
+            </button>
+          )}
+        </div>
+      )}
+      {vouching.status === 'accepted' && (
+        <p className="text-sm text-green-700">Parrainé par {vouching.voucherName}.</p>
+      )}
+      {error && <Notice>{error}</Notice>}
+      {info && <Notice kind="ok">{info}</Notice>}
+    </section>
+  )
+}
+
+function AnnouncementsSection({ groupId, data, isManager, onChange }) {
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const ts = (iso) => iso ? new Date(iso).toLocaleString('fr-FR') : ''
+
+  async function post(e) {
+    e.preventDefault()
+    setError(null)
+    setBusy(true)
+    try {
+      await api(`/groups/${groupId}/announcements`, {
+        method: 'POST', body: { title: title.trim(), body: body.trim(), notify: true },
+      })
+      setTitle('')
+      setBody('')
+      setShowForm(false)
+      await onChange()
+    } catch (err) { setError(messageOf(err)) } finally { setBusy(false) }
+  }
+
+  async function retract(aId) {
+    setError(null)
+    try {
+      await api(`/groups/${groupId}/announcements/${aId}/retract`, { method: 'POST' })
+      await onChange()
+    } catch (err) { setError(messageOf(err)) }
+  }
+
+  const items = data?.data ?? []
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className={H2}>Annonces</h2>
+        {isManager && !showForm && (
+          <button onClick={() => setShowForm(true)} className="text-sm font-medium text-brand-600 hover:underline">
+            Publier
+          </button>
+        )}
+      </div>
+
+      {showForm && (
+        <form onSubmit={post} className="max-w-md space-y-4 rounded-md border border-slate-200 bg-white p-6">
+          <Field label="Titre" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <label className="block">
+            <span className="text-sm font-medium text-ink-800">Message</span>
+            <textarea
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              maxLength={2000}
+              rows={4}
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </label>
+          {error && <Notice>{error}</Notice>}
+          <div className="flex gap-3">
+            <Button type="submit" disabled={busy || !title.trim() || !body.trim()}>
+              {busy ? 'Publication…' : 'Publier'}
+            </Button>
+            <Button variant="secondary" onClick={() => setShowForm(false)}>Annuler</Button>
+          </div>
+        </form>
+      )}
+
+      {items.length === 0 && !showForm && (
+        <p className="text-ink-600">Aucune annonce.</p>
+      )}
+
+      {items.map((a) => (
+        <article key={a.id} className="rounded-md border border-slate-200 bg-white p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className={`font-semibold text-ink-900 ${a.retracted ? 'line-through' : ''}`}>{a.title}</h3>
+            <span className="text-xs text-ink-500">{ts(a.createdAt)}</span>
+          </div>
+          {a.retracted ? (
+            <p className="mt-1 text-sm italic text-ink-500">Annonce retirée.</p>
+          ) : (
+            <p className="mt-2 whitespace-pre-line text-sm text-ink-800">{a.body}</p>
+          )}
+          <p className="mt-2 text-xs text-ink-500">{a.authorName} · {ROLE[a.authorRole] ?? a.authorRole}</p>
+          {!a.retracted && isManager && (
+            <button onClick={() => retract(a.id)} className="mt-2 text-sm text-red-600 hover:underline">
+              Retirer
+            </button>
+          )}
+        </article>
+      ))}
+    </section>
+  )
+}
+
+function SwapsSection({ groupId, swaps, cycles, userId, onChange }) {
+  const [cycleA, setCycleA] = useState('')
+  const [cycleB, setCycleB] = useState('')
+  const [reason, setReason] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const upcoming = cycles.filter((c) => c.status === 'upcoming')
+
+  async function propose(e) {
+    e.preventDefault()
+    setError(null)
+    setBusy(true)
+    try {
+      await api(`/groups/${groupId}/swaps`, {
+        method: 'POST',
+        body: { cycleNumberA: Number(cycleA), cycleNumberB: Number(cycleB), reason: reason.trim() },
+      })
+      setCycleA('')
+      setCycleB('')
+      setReason('')
+      setShowForm(false)
+      await onChange()
+    } catch (err) { setError(messageOf(err)) } finally { setBusy(false) }
+  }
+
+  async function act(swapId, action) {
+    setError(null)
+    try {
+      await api(`/groups/${groupId}/swaps/${swapId}/${action}`, { method: 'POST' })
+      await onChange()
+    } catch (err) { setError(messageOf(err)) }
+  }
+
+  const pending = swaps.filter((s) => s.status === 'pending')
+  const resolved = swaps.filter((s) => s.status !== 'pending')
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className={H2}>Échanges de position</h2>
+        {upcoming.length >= 2 && !showForm && (
+          <button onClick={() => setShowForm(true)} className="text-sm font-medium text-brand-600 hover:underline">
+            Proposer
+          </button>
+        )}
+      </div>
+
+      {showForm && (
+        <form onSubmit={propose} className="max-w-md space-y-4 rounded-md border border-slate-200 bg-white p-6">
+          <label className="block">
+            <span className="text-sm font-medium text-ink-800">Votre cycle</span>
+            <select value={cycleA} onChange={(e) => setCycleA(e.target.value)}
+              className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="">— Choisir —</option>
+              {upcoming.map((c) => (
+                <option key={c.cycleNumber} value={c.cycleNumber}>Cycle {c.cycleNumber} — {c.beneficiaryName}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-sm font-medium text-ink-800">Cycle souhaité</span>
+            <select value={cycleB} onChange={(e) => setCycleB(e.target.value)}
+              className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="">— Choisir —</option>
+              {upcoming.filter((c) => String(c.cycleNumber) !== cycleA).map((c) => (
+                <option key={c.cycleNumber} value={c.cycleNumber}>Cycle {c.cycleNumber} — {c.beneficiaryName}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-sm font-medium text-ink-800">Raison</span>
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} maxLength={500} rows={2}
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </label>
+          {error && <Notice>{error}</Notice>}
+          <div className="flex gap-3">
+            <Button type="submit" disabled={busy || !cycleA || !cycleB || reason.trim().length < 5}>Proposer</Button>
+            <Button variant="secondary" onClick={() => setShowForm(false)}>Annuler</Button>
+          </div>
+        </form>
+      )}
+
+      {pending.length === 0 && resolved.length === 0 && !showForm && (
+        <p className="text-ink-600">Aucun échange proposé.</p>
+      )}
+
+      {pending.map((s) => (
+        <article key={s.id} className="rounded-md border border-slate-200 bg-white p-6 space-y-2">
+          <p className="text-ink-900">
+            <span className="font-medium">{s.requestedByName}</span> propose d'échanger
+            cycle {s.cycleNumberA} ({s.memberAName}) avec cycle {s.cycleNumberB} ({s.memberBName}).
+          </p>
+          <p className="text-sm text-ink-600">« {s.reason} »</p>
+          <p className="text-sm text-ink-600">
+            {s.memberAName}: {s.memberAResponse ?? 'en attente'} · {s.memberBName}: {s.memberBResponse ?? 'en attente'}
+          </p>
+          <div className="flex gap-3">
+            {!s.memberAResponse && cycles.find((c) => c.cycleNumber === s.cycleNumberA)?.beneficiaryId === userId && (
+              <>
+                <Button onClick={() => act(s.id, 'accept')}>Accepter</Button>
+                <Button variant="secondary" onClick={() => act(s.id, 'decline')}>Refuser</Button>
+              </>
+            )}
+            {!s.memberBResponse && cycles.find((c) => c.cycleNumber === s.cycleNumberB)?.beneficiaryId === userId && (
+              <>
+                <Button onClick={() => act(s.id, 'accept')}>Accepter</Button>
+                <Button variant="secondary" onClick={() => act(s.id, 'decline')}>Refuser</Button>
+              </>
+            )}
+            {s.status === 'pending' && s.requestedByName && (
+              <button onClick={() => act(s.id, 'cancel')} className="text-sm text-red-600 hover:underline">Annuler</button>
+            )}
+          </div>
+        </article>
+      ))}
+
+      {resolved.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-ink-500">Historique ({resolved.length})</summary>
+          <div className="mt-2 space-y-2">
+            {resolved.map((s) => (
+              <p key={s.id} className="text-ink-600">
+                Cycle {s.cycleNumberA} ↔ {s.cycleNumberB} — {SWAP_STATUS[s.status] ?? s.status}
+              </p>
+            ))}
+          </div>
+        </details>
+      )}
+    </section>
+  )
+}
+
+function TreasurerVoteSection({ groupId, votes, accepted, isManager, userId, onChange }) {
+  const [nominee, setNominee] = useState('')
+  const [reason, setReason] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const list = Array.isArray(votes) ? votes : votes ? [votes] : []
+  const active = list.find((v) => v.status === 'open')
+  const past = list.filter((v) => v.status !== 'open')
+
+  async function propose(e) {
+    e.preventDefault()
+    setError(null)
+    setBusy(true)
+    try {
+      await api(`/groups/${groupId}/treasurer-votes`, {
+        method: 'POST',
+        body: { newTreasurerId: nominee, reason: reason.trim() },
+      })
+      setNominee('')
+      setReason('')
+      setShowForm(false)
+      await onChange()
+    } catch (err) { setError(messageOf(err)) } finally { setBusy(false) }
+  }
+
+  async function vote(voteId, approve) {
+    setError(null)
+    setBusy(true)
+    try {
+      await api(`/groups/${groupId}/treasurer-votes/${voteId}/ballot`, {
+        method: 'POST', body: { approve },
+      })
+      await onChange()
+    } catch (err) { setError(messageOf(err)) } finally { setBusy(false) }
+  }
+
+  async function cancel(voteId) {
+    setError(null)
+    try {
+      await api(`/groups/${groupId}/treasurer-votes/${voteId}/cancel`, { method: 'POST' })
+      await onChange()
+    } catch (err) { setError(messageOf(err)) }
+  }
+
+  const candidates = accepted.filter((m) => m.role !== 'treasurer' && m.role !== 'secretary')
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className={H2}>Vote de remplacement du trésorier</h2>
+        {isManager && !active && !showForm && (
+          <button onClick={() => setShowForm(true)} className="text-sm font-medium text-brand-600 hover:underline">
+            Proposer
+          </button>
+        )}
+      </div>
+
+      {showForm && (
+        <form onSubmit={propose} className="max-w-md space-y-4 rounded-md border border-slate-200 bg-white p-6">
+          <label className="block">
+            <span className="text-sm font-medium text-ink-800">Nouveau trésorier</span>
+            <select value={nominee} onChange={(e) => setNominee(e.target.value)}
+              className="mt-1 h-10 w-full rounded-md border border-slate-300 bg-white px-3 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="">— Choisir —</option>
+              {candidates.map((m) => (
+                <option key={m.memberId} value={m.memberId}>{m.fullName}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-sm font-medium text-ink-800">Raison</span>
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} minLength={5} maxLength={500} rows={2}
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </label>
+          {error && <Notice>{error}</Notice>}
+          <div className="flex gap-3">
+            <Button type="submit" disabled={busy || !nominee || reason.trim().length < 5}>Proposer</Button>
+            <Button variant="secondary" onClick={() => setShowForm(false)}>Annuler</Button>
+          </div>
+        </form>
+      )}
+
+      {active && (
+        <article className="rounded-md border border-slate-200 bg-white p-6 space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="font-semibold text-ink-900">Remplacer par {active.newTreasurerName}</h3>
+            <span className="text-sm text-ink-600">{VOTE_STATUS[active.status] ?? active.status}</span>
+          </div>
+          <p className="text-sm text-ink-600">« {active.reason} »</p>
+          <p className="text-sm text-ink-800">
+            Pour : {active.approvals} · Contre : {active.rejections} · Requis : {active.needed}
+          </p>
+          {active.canVote && active.myBallot == null && (
+            <div className="flex gap-3">
+              <Button onClick={() => vote(active.id, true)} disabled={busy}>Pour</Button>
+              <Button variant="secondary" onClick={() => vote(active.id, false)} disabled={busy}>Contre</Button>
+            </div>
+          )}
+          {isManager && (
+            <button onClick={() => cancel(active.id)} className="text-sm text-red-600 hover:underline">
+              Annuler le vote
+            </button>
+          )}
+        </article>
+      )}
+
+      {!active && !showForm && list.length === 0 && (
+        <p className="text-ink-600">Aucun vote en cours.</p>
+      )}
+
+      {past.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-ink-500">Historique ({past.length})</summary>
+          <div className="mt-2 space-y-2">
+            {past.map((v) => (
+              <p key={v.id} className="text-ink-600">
+                {v.newTreasurerName} — {VOTE_STATUS[v.status] ?? v.status}
+                {` (${v.approvals} pour, ${v.rejections} contre)`}
+              </p>
+            ))}
+          </div>
+        </details>
+      )}
     </section>
   )
 }

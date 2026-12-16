@@ -46,3 +46,26 @@ export const CONTRIBUTION_STATUS = {
   late: 'En retard',
   missed: 'Manqué',
 }
+
+export const PAYOUT_STATUS = {
+  awaiting_recipient: 'Attente du bénéficiaire',
+  awaiting_quorum: 'Attente du quorum',
+  completed: 'Distribué',
+  disputed: 'Contesté',
+  voided: 'Annulé',
+}
+
+export const SWAP_STATUS = {
+  pending: 'En attente',
+  approved: 'Approuvé',
+  declined: 'Refusé',
+  cancelled: 'Annulé',
+}
+
+export const VOTE_STATUS = {
+  open: 'En cours',
+  approved: 'Approuvé',
+  rejected: 'Rejeté',
+  cancelled: 'Annulé',
+  expired: 'Expiré',
+}

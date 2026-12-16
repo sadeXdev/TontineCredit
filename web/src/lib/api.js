@@ -7,6 +7,10 @@ export function setAccessToken(token) {
   accessToken = token
 }
 
+export function getAccessToken() {
+  return accessToken
+}
+
 export class ApiError extends Error {
   constructor(status, code, message) {
     super(message)
